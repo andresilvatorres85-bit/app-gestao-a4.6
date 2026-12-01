@@ -2098,7 +2098,11 @@ export async function montarPacote(d, conteudo) {
       )
     }
 
-    const xml = s.capa ? slideXML(s.corpo, 'FFFFFF') : slideXML(moldura(s.titulo, d.semNumero, s.semBrasao) + s.corpo, MODELO.fundo)
+    // `s.cru`: slide desenhado por inteiro por quem o montou (fundo próprio,
+    // sem a moldura do modelo) — ex.: o portfólio de emendas.
+    const xml = s.cru ? slideXML(s.corpo, s.fundo || 'FFFFFF')
+      : s.capa ? slideXML(s.corpo, 'FFFFFF')
+        : slideXML(moldura(s.titulo, d.semNumero, s.semBrasao) + s.corpo, MODELO.fundo)
     arquivos.push({ nome: `ppt/slides/slide${n}.xml`, dados: xml })
     arquivos.push({ nome: `ppt/slides/_rels/slide${n}.xml.rels`, dados: rels(relSlide) })
     tiposOverride.push(
@@ -2115,7 +2119,9 @@ export async function montarPacote(d, conteudo) {
     `<p:presentation xmlns:a="${NS_A}" xmlns:r="${NS_R}" xmlns:p="${NS_P}" saveSubsetFonts="1">` +
     '<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>' +
     `<p:sldIdLst>${idsSlide.join('')}</p:sldIdLst>` +
-    `<p:sldSz cx="${cm(LARG)}" cy="${cm(ALT)}"/><p:notesSz cx="${cm(ALT)}" cy="${cm(LARG)}"/>` +
+    // `d.tamanho` ({ w, h } em cm) troca o tamanho do slide (padrão 16:9 do modelo).
+    `<p:sldSz cx="${cm(d.tamanho?.w ?? LARG)}" cy="${cm(d.tamanho?.h ?? ALT)}"/>` +
+    `<p:notesSz cx="${cm(d.tamanho?.h ?? ALT)}" cy="${cm(d.tamanho?.w ?? LARG)}"/>` +
     '</p:presentation>'
 
   const core =
@@ -2174,7 +2180,7 @@ export async function montarPacote(d, conteudo) {
   return zipar(pacote)
 }
 
-async function baixarPacote(d, slides, nomeBase) {
+export async function baixarPacote(d, slides, nomeBase) {
   const bytes = await montarPacote(d, slides)
   const blob = new Blob([bytes], {
     type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
@@ -2514,7 +2520,7 @@ const URL_BANDEIRA = Object.fromEntries(
   Object.entries(import.meta.glob('./bandeiras/*.png', { eager: true, query: '?url', import: 'default' }))
     .map(([caminho, url]) => [caminho.match(/([A-Z]{2})\.png$/)[1], url])
 )
-async function bytesDeUrl(url) {
+export async function bytesDeUrl(url) {
   if (String(url).startsWith('data:')) {
     const bin = atob(url.slice(url.indexOf(',') + 1))
     const out = new Uint8Array(bin.length)
@@ -2523,7 +2529,7 @@ async function bytesDeUrl(url) {
   }
   return new Uint8Array(await (await fetch(url)).arrayBuffer())
 }
-async function bandeirasDe(ufs) {
+export async function bandeirasDe(ufs) {
   const out = {}
   await Promise.all([...new Set(ufs)].filter((uf) => URL_BANDEIRA[uf]).map(async (uf) => {
     try { out[uf] = await bytesDeUrl(URL_BANDEIRA[uf]) } catch { /* sem bandeira: só o nome */ }
