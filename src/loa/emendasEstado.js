@@ -26,6 +26,14 @@ export const UF_NOME = {
 
 const SIGLA_CASA = { 'DEPUTADO FEDERAL': 'Dep', SENADOR: 'Sen' }
 
+// "do Acre", "da Bahia", "de Minas Gerais"… (rótulo da bancada estadual)
+const UF_PREP = {
+  AC: 'do', AL: 'de', AP: 'do', AM: 'do', BA: 'da', CE: 'do', DF: 'do', ES: 'do', GO: 'de',
+  MA: 'do', MT: 'de', MS: 'de', MG: 'de', PA: 'do', PB: 'da', PR: 'do', PE: 'de', PI: 'do',
+  RJ: 'do', RN: 'do', RS: 'do', RO: 'de', RR: 'de', SC: 'de', SP: 'de', SE: 'de', TO: 'do',
+}
+const preposicaoUF = (uf) => UF_PREP[uf] || 'de'
+
 // Nome próprio em caixa de título ("JOÃO CAPIBERIBE" -> "João Capiberibe"),
 // preservando conectores em minúsculas.
 const CONECTORES = new Set(['de', 'do', 'da', 'dos', 'das', 'e'])
@@ -103,6 +111,10 @@ export function emendasImpositivasPorEstado(registros) {
             objeto: [...e.objetos].join(' / '),
             valor: e.valor,
             autor: rp === '7' ? (UF_NOME[uf] || uf) : rotuloParlamentar(e.r0),
+            // partes do autor, para quem formata à parte (portfólio PPTX)
+            autorCasa: rp === '7' ? '' : (SIGLA_CASA[e.r0.autorTipo] ? SIGLA_CASA[e.r0.autorTipo] + '.' : ''),
+            autorNome: rp === '7' ? `Bancada ${preposicaoUF(uf)} ${UF_NOME[uf] || uf}` : nomeProprio(e.r0.autor),
+            autorPartido: rp === '7' || !e.r0.partido || e.r0.partido === '—' ? '' : e.r0.partido,
           }))
         if (!linhas.length) continue
         tabelas.push({
@@ -179,6 +191,9 @@ function impositivasOutrosOrgaos(registros) {
               emenda: e.emenda,
               valor: e.valor,
               autor: rp === '7' ? (UF_NOME[uf] || uf) : rotuloParlamentar(e.r0),
+              autorCasa: rp === '7' ? '' : (SIGLA_CASA[e.r0.autorTipo] ? SIGLA_CASA[e.r0.autorTipo] + '.' : ''),
+              autorNome: rp === '7' ? `Bancada ${preposicaoUF(uf)} ${UF_NOME[uf] || uf}` : nomeProprio(e.r0.autor),
+              autorPartido: rp === '7' || !e.r0.partido || e.r0.partido === '—' ? '' : e.r0.partido,
             }))
           return {
             rp,

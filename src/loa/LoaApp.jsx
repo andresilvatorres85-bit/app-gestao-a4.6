@@ -5,6 +5,7 @@ import {
   resumoPorAno, rpPorAno, modalidadePorAno, impositivasPorAno,
   forcaPorAno, cmilaPorAno, partidosPorAno, autoresRecorrentes,
   FILTROS, fmtBRL, fmtInt, fmtMilhoes, fmtPct, fmtCompacto,
+  ehExercito,
 } from './dados.js'
 // As agregações do PLOA entram com prefixo `ploa`: vários nomes coincidem com
 // os das emendas (`porRP`, `resumoPorAno`) porque respondem à mesma pergunta em
@@ -39,6 +40,7 @@ import {
   exportarPPTXExec, exportarPPTXHistoricoExec, exportarPPTXEmendasEstado,
 } from './pptx.js'
 import { emendasImpositivasPorEstado, emendasComissaoExercito } from './emendasEstado.js'
+import { exportarPortfolioEmendas } from './pptxPortfolio.js'
 import { exportarFolhaPDF } from './pdf.js'
 import MultiSelect from './components/MultiSelect.jsx'
 import BotaoPNG from './components/BotaoPNG.jsx'
@@ -681,7 +683,26 @@ export default function LoaApp() {
     comissoes: emendasComissaoExercito(filtrados), // slides finais: emendas de comissão
     semNumero: true, // títulos dos slides sem o "5." do modelo
   })
-  const baixarPPTXEmendasEstadoLexor = () => exportarPPTXEmendasEstado(cargaEmendasEstadoLexor())
+  // Com o Exército no recorte, a exportação sai no layout do "Portfólio de
+  // Emendas" (capa e contracapa da Assessoria, páginas por C Mil A); só com
+  // Marinha, Aeronáutica e/ou MD, segue a exportação por estado comum.
+  const baixarPPTXEmendasEstadoLexor = () => {
+    const carga = cargaEmendasEstadoLexor()
+    if (!carga.porEstado.grupos.length) return exportarPPTXEmendasEstado(carga)
+    const ex = filtrados.filter(ehExercito)
+    const anos = [...new Set(filtrados.map((r) => Number(r.ano)).filter(Boolean))]
+    return exportarPortfolioEmendas({
+      ...carga,
+      capa: {
+        ano: anos.length ? Math.max(...anos) : '',
+        valor: ex.reduce((s, r) => s + (r.valor || 0), 0),
+        emendas: new Set(ex.map((r) => `${r.ano}-${r.emenda}`)).size,
+        parlamentares: new Set(ex.filter((r) => r.autorTipo === 'DEPUTADO FEDERAL' || r.autorTipo === 'SENADOR')
+          .map((r) => r.autor)).size,
+      },
+      dataDados: dados.geradoEm ? new Date(dados.geradoEm).toLocaleDateString('pt-BR') : undefined,
+    })
+  }
 
   // "Exportar PDF": gera o arquivo DIRETO (sem abrir o diálogo de impressão) a
   // partir da folha A4 da subaba em tela — ver pdf.js. Sem window.print(), o
