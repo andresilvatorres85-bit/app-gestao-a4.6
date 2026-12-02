@@ -6,6 +6,7 @@ import {
   forcaPorAno, cmilaPorAno, partidosPorAno, autoresRecorrentes,
   FILTROS, fmtBRL, fmtInt, fmtMilhoes, fmtPct, fmtCompacto,
   ehExercito,
+  qtdParlamentaresDe,
 } from './dados.js'
 // As agregações do PLOA entram com prefixo `ploa`: vários nomes coincidem com
 // os das emendas (`porRP`, `resumoPorAno`) porque respondem à mesma pergunta em
@@ -697,8 +698,7 @@ export default function LoaApp() {
         ano: anos.length ? Math.max(...anos) : '',
         valor: ex.reduce((s, r) => s + (r.valor || 0), 0),
         emendas: new Set(ex.map((r) => `${r.ano}-${r.emenda}`)).size,
-        parlamentares: new Set(ex.filter((r) => r.autorTipo === 'DEPUTADO FEDERAL' || r.autorTipo === 'SENADOR')
-          .map((r) => r.autor)).size,
+        parlamentares: qtdParlamentaresDe(ex),
       },
       dataDados: dados.geradoEm ? new Date(dados.geradoEm).toLocaleDateString('pt-BR') : undefined,
     })

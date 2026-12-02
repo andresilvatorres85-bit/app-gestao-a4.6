@@ -398,12 +398,19 @@ export function resumoInconsistencias(registros) {
   }
 }
 
+// "Autores distintos" (parlamentares) contam só Deputados Federais e
+// Senadores — comissões e bancadas estaduais ficam de fora (ver
+// `ehParlamentar`, mais abaixo, que também aceita as emendas individuais sem
+// o tipo de autor preenchido, como as de 2020).
+export const qtdParlamentaresDe = (registros) =>
+  new Set(registros.filter(ehParlamentar).map((r) => r.autor)).size
+
 // Agregações do dashboard.
 export function resumo(registros) {
   return {
     valorTotal: registros.reduce((s, r) => s + r.valor, 0),
     qtdEmendas: new Set(registros.map(chaveEmenda)).size,
-    qtdParlamentares: new Set(registros.map((r) => r.autor)).size,
+    qtdParlamentares: qtdParlamentaresDe(registros),
   }
 }
 
@@ -632,7 +639,7 @@ export function resumoPorAno(registros) {
       valor,
       qtdRegistros: itens.length,
       qtdEmendas: new Set(itens.map((r) => r.emenda)).size,
-      qtdParlamentares: new Set(itens.map((r) => r.autor)).size,
+      qtdParlamentares: qtdParlamentaresDe(itens),
       impositivo,
       pctImpositivo: valor ? (impositivo / valor) * 100 : 0,
       // variação percentual sobre o ano anterior; null no primeiro ano
