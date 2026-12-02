@@ -533,7 +533,8 @@ function resumoGrupo(estados) {
   return {
     total: linhasT.reduce((s, l) => s + (l.valor || 0), 0),
     emendas: linhasT.length,
-    autores: new Set(linhasT.map((l) => `${l.autorCasa}|${l.autorNome}`)).size,
+    // só Deputados e Senadores (as bancadas do RP 7 não contam como autor)
+    autores: new Set(linhasT.filter((l) => l.autorCasa).map((l) => `${l.autorCasa}|${l.autorNome}`)).size,
     ufs: estados.map((g) => g.ufNome),
   }
 }
