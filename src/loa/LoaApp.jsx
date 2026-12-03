@@ -43,6 +43,7 @@ import {
 import { emendasImpositivasPorEstado, emendasComissaoExercito } from './emendasEstado.js'
 import { exportarPortfolioEmendas } from './pptxPortfolio.js'
 import { exportarPanorama, exportarSlidePanorama } from './pptxPanorama.js'
+import { exportarPortfolioCompleto } from './pptxPortfolioCompleto.js'
 import { exportarFolhaPDF } from './pdf.js'
 import MultiSelect from './components/MultiSelect.jsx'
 import BotaoPNG from './components/BotaoPNG.jsx'
@@ -314,6 +315,43 @@ export default function LoaApp() {
     }
   }
   const baixarPPTX = () => exportarPanorama(cargaPanorama())
+  // Botão "Portfólio": o portfólio completo (Seções I a IV) com os dados do
+  // RESULTADO LEXOR — histórico dos anos eleitorais (Seção I, sem o filtro de
+  // Ano), Dashboard (II), Emendas por C Mil A (III) e comissões (IV).
+  // As Seções II a IV tratam do PLOA mais recente do recorte: com vários anos
+  // marcados (ex.: na subaba Histórico), usam só o último deles.
+  const baixarPortfolioCompleto = () => {
+    const semAnoOrgao = filtrarRegistros(registros, filtros, ['ano', 'orgao'])
+    const anos = [...new Set(filtrados.map((r) => Number(r.ano)).filter(Boolean))]
+    const atual = anos.length ? Math.max(...anos) : Number(dados.anoCorrente) || ''
+    const doAno = filtrados.filter((r) => Number(r.ano) === atual)
+    const st = resumo(doAno)
+    const rps = valorPorRP(doAno)
+    const imp = valorImpositivas(doAno)
+    const totImp = imp.reduce((s, d) => s + d.valor, 0)
+    const aut = topAutores(doAno, 10)
+    const totAut = aut.reduce((s, d) => s + d.valor, 0)
+    const rp6 = rps.find((d) => String(d.rp) === '6')?.valor ?? 0
+    const parts = valorPorPartido(doAno)
+    return exportarPortfolioCompleto({
+      ...cargaPanorama(),
+      stats: st,
+      qtdRegistros: doAno.length,
+      porRP: rps,
+      impositivas: imp,
+      totalImpositivas: totImp,
+      pctImpositivas: st.valorTotal ? (totImp / st.valorTotal) * 100 : 0,
+      autores: aut,
+      totalAutores: totAut,
+      pctAutoresRP6: rp6 ? (totAut / rp6) * 100 : 0,
+      partidos: parts,
+      totalPartidos: parts.reduce((s, d) => s + d.valor, 0),
+      capa: { ano: atual, valor: st.valorTotal, emendas: st.qtdEmendas, parlamentares: st.qtdParlamentares },
+      porEstado: emendasImpositivasPorEstado(doAno),
+      comissoes: emendasComissaoExercito(doAno),
+      historico: { exercito: semAnoOrgao.filter(ehExercito), defesa: semAnoOrgao },
+    })
+  }
   // Botão PPTX de um gráfico: o slide do panorama; sem equivalente (C Mil A),
   // a exportação avulsa de sempre.
   const baixarSlide = async (id) => {
@@ -856,6 +894,16 @@ export default function LoaApp() {
             title={ABAS_COM_BARALHO[aba].dica}
           >
             Exportar PPTX
+          </button>
+        )}
+        {secaoId === 'lexor' && dados && (
+          <button
+            type="button"
+            className="btn-pptx btn-portfolio"
+            onClick={baixarPortfolioCompleto}
+            title="Baixar o Portfólio de Emendas (Seções I a IV) em PowerPoint, com os dados do Resultado LEXOR"
+          >
+            Portfólio
           </button>
         )}
         {ABAS_COM_PDF.has(aba) && (
