@@ -42,6 +42,7 @@ import {
 } from './pptx.js'
 import { emendasImpositivasPorEstado, emendasComissaoExercito } from './emendasEstado.js'
 import { exportarPortfolioEmendas } from './pptxPortfolio.js'
+import { exportarPanorama, exportarSlidePanorama } from './pptxPanorama.js'
 import { exportarFolhaPDF } from './pdf.js'
 import MultiSelect from './components/MultiSelect.jsx'
 import BotaoPNG from './components/BotaoPNG.jsx'
@@ -299,8 +300,25 @@ export default function LoaApp() {
       semNumero: true, // títulos dos slides sem o "5." do modelo
       avisoComissoes: true, // disclaimer no slide "Emendas parlamentares ao PLOA"
   })
-  const baixarPPTX = () => exportarPPTX(cargaPPTX())
-  const baixarSlide = (id) => exportarSlidePPTX(cargaPPTX(), id)
+  // Dashboard do Resultado LEXOR → Seção II do portfólio ("Panorama da
+  // captação"), no padrão do documento da Assessoria (pptxPanorama.js).
+  const cargaPanorama = () => {
+    const anos = [...new Set(filtrados.map((r) => Number(r.ano)).filter(Boolean))]
+    return {
+      ...cargaPPTX(),
+      capa: {
+        ano: anos.length ? Math.max(...anos) : '',
+        valor: stats.valorTotal, emendas: stats.qtdEmendas, parlamentares: stats.qtdParlamentares,
+      },
+      dataDados: dados.geradoEm ? new Date(dados.geradoEm).toLocaleDateString('pt-BR') : undefined,
+    }
+  }
+  const baixarPPTX = () => exportarPanorama(cargaPanorama())
+  // Botão PPTX de um gráfico: o slide do panorama; sem equivalente (C Mil A),
+  // a exportação avulsa de sempre.
+  const baixarSlide = async (id) => {
+    if (!(await exportarSlidePanorama(cargaPanorama(), id))) await exportarSlidePPTX(cargaPPTX(), id)
+  }
 
   // Carga do PPTX da aba Histórico. Montada no clique, como a do Dashboard —
   // as agregações só rodam quando alguém exporta de fato. As séries saem na
