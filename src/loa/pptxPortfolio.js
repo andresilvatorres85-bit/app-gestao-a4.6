@@ -16,7 +16,11 @@ import fotoCongresso from './portfolio/congresso.jpg'
 const W = 50.8
 const H = 28.575
 const EMU = 360000
-const cm = (v) => Math.round(v * EMU)
+// Escala de desenho: 1 no portfólio próprio (50,8 cm); 2/3 quando as Seções
+// III e IV entram no portfólio completo (33,867 cm) — posições e fontes juntas.
+let K = 1
+export const definirEscala = (k) => { K = k }
+const cm = (v) => Math.round(v * K * EMU)
 const REL_BRASAO = 'rId9'
 const REL_FOTO = 'rIdFoto'
 
@@ -42,7 +46,7 @@ export const reiniciarIds = () => { ID = 10 }
 export function run({ t, sz = 1800, b, cor = C.claro, f = 's', spc }) {
   const fonte = F[f] || f
   return (
-    `<a:r><a:rPr lang="pt-BR" sz="${sz}"${b ? ' b="1"' : ''} kern="0"${spc ? ` spc="${spc}"` : ''} dirty="0">` +
+    `<a:r><a:rPr lang="pt-BR" sz="${Math.max(100, Math.round(sz * K))}"${b ? ' b="1"' : ''} kern="0"${spc ? ` spc="${Math.round(spc * K)}"` : ''} dirty="0">` +
     `<a:solidFill><a:srgbClr val="${cor}"/></a:solidFill>` +
     `<a:latin typeface="${fonte}"/><a:ea typeface="${fonte}"/><a:cs typeface="${fonte}"/>` +
     `</a:rPr><a:t>${esc(t)}</a:t></a:r>`
@@ -451,7 +455,7 @@ const acaoCurta = (s) => {
   return m ? m[1].trim() : titulo(t)
 }
 
-function slidesComissoes(d, com) {
+export function slidesComissoes(d, com) {
   // Emendas de comissão com valor zero (sem montante indicado) ficam fora do
   // portfólio; o rodapé informa quantas foram omitidas.
   const todas = com.grupos.flatMap((g) => g.tabelas.flatMap((t) => t.linhas))
@@ -551,22 +555,14 @@ function resumoGrupo(estados) {
   }
 }
 
-export async function exportarPortfolioEmendas(d) {
-  reiniciarIds()
-  const agg = d.porEstado || { anos: [], grupos: [], outros: [] }
-  const fotoBytes = await bytesDeUrl(fotoCongresso)
-  const carga = {
-    ...d,
-    semCapa: true,
-    tamanho: { w: W, h: H },
-    fotoImagem: { rel: REL_FOTO, arquivo: 'congresso.jpg', bytes: fotoBytes },
-    dataDados: d.dataDados || new Date().toLocaleDateString('pt-BR'),
-  }
+// Seção III: divisória com o gráfico por C Mil A e as páginas por comando
+// (e, se houver, as de outros órgãos). Usada aqui e no portfólio completo.
+export async function slidesSecaoIII(carga) {
+  const agg = carga.porEstado || { anos: [], grupos: [], outros: [] }
   const bandeiras = await bandeirasDe([
     ...agg.grupos.map((g) => g.uf),
     ...(agg.outros || []).flatMap((o) => o.grupos.map((g) => g.uf)),
   ])
-
   // C Mil A (na ordem do documento: a do agregador)
   const porCmila = []
   for (const g of agg.grupos) {
@@ -580,7 +576,7 @@ export async function exportarPortfolioEmendas(d) {
     return { ...c, ...r, rp6: soma('6'), rp7: soma('7') }
   })
 
-  const slides = [capa(carga)]
+  const slides = []
   if (cmilas.length) {
     const nEm = cmilas.reduce((s, c) => s + c.emendas, 0)
     const nUF = new Set(agg.grupos.map((g) => g.uf)).size
@@ -611,6 +607,23 @@ export async function exportarPortfolioEmendas(d) {
       blocos: blocosDeEstados(o.grupos, bandeiras, COLS_ORGAO),
     }, COLS_ORGAO, `EMENDAS IMPOSITIVAS · ${o.orgaoNome.toUpperCase()}`, carga))
   }
+
+  return slides
+}
+
+export async function exportarPortfolioEmendas(d) {
+  reiniciarIds()
+  definirEscala(1)
+  const agg = d.porEstado || { anos: [], grupos: [], outros: [] }
+  const fotoBytes = await bytesDeUrl(fotoCongresso)
+  const carga = {
+    ...d,
+    semCapa: true,
+    tamanho: { w: W, h: H },
+    fotoImagem: { rel: REL_FOTO, arquivo: 'congresso.jpg', bytes: fotoBytes },
+    dataDados: d.dataDados || new Date().toLocaleDateString('pt-BR'),
+  }
+  const slides = [capa(carga), ...(await slidesSecaoIII(carga))]
 
   if (d.comissoes && d.comissoes.grupos.length) slides.push(...slidesComissoes(carga, d.comissoes))
   slides.push(contracapa(carga))

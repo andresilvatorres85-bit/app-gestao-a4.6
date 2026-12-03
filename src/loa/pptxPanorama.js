@@ -10,7 +10,7 @@
 // paleta vêm do portfólio da Seção III (pptxPortfolio.js).
 
 import { baixarPacote, bytesDeUrl } from './pptx.js'
-import { C, texto, ret, img, traco, degrade, curto, intBR, reiniciarIds } from './pptxPortfolio.js'
+import { C, texto, ret, img, traco, degrade, curto, intBR, reiniciarIds, definirEscala } from './pptxPortfolio.js'
 import fotoCongresso from './portfolio/congresso.jpg'
 
 const W = 33.867
@@ -69,7 +69,7 @@ function barra(segs, y, h = 2.12, x0 = 1.98, larg = 29.91) {
 }
 
 // ------------------------------------------------------------ slides ---
-function capa(d) {
+export function capa(d) {
   const k = d.capa
   return escuro([
     img({ rel: REL_FOTO, x: 0, y: 0, w: W, h: H, nome: 'Congresso Nacional', recorte: 7813 }),
@@ -95,7 +95,7 @@ function capa(d) {
   ].join(''), { imagens: [d.fotoImagem] })
 }
 
-function contracapa(d) {
+export function contracapa(d) {
   return escuro([
     img({ rel: REL_FOTO, x: 0, y: 0, w: W, h: H, nome: 'Congresso Nacional', recorte: 7813 }),
     ret({ x: 0, y: 0, w: W, h: H, cor: C.escuro, alpha: 82000, nome: 'Véu' }),
@@ -110,12 +110,14 @@ function contracapa(d) {
   ].join(''), { imagens: [d.fotoImagem] })
 }
 
-function sumario() {
+// `destaque`: seção em evidência (traço verde); `subI`/`subIV`: textos das
+// seções I e IV calculados a partir dos dados (portfólio completo).
+export function sumario({ destaque = 'II', subI, subIV } = {}) {
   const secoes = [
-    ['I', 'Resultado em perspectiva', 'Comparação entre os anos eleitorais de 2019, 2023 e 2027.'],
+    ['I', 'Resultado em perspectiva', subI || 'Comparação entre os anos eleitorais de 2019, 2023 e 2027.'],
     ['II', 'Panorama da captação', 'Totais, tipos de emenda, autores e partidos.'],
     ['III', 'Portfólio por Comando Militar de Área', 'Cada emenda impositiva, por OM, objeto e autor.'],
-    ['IV', 'Emendas de comissão', 'Projetos estratégicos: SISFRON e Aviação do Exército.'],
+    ['IV', 'Emendas de comissão', subIV || 'Projetos estratégicos: SISFRON e Aviação do Exército.'],
   ]
   const partes = [
     texto({ x: 1.98, y: 1.51, w: 6, h: 0.58, runs: [{ t: 'SUMÁRIO', sz: 1200, f: 'm', spc: 145, cor: C.verde }] }),
@@ -125,7 +127,7 @@ function sumario() {
   secoes.forEach(([n, t, sub], i) => {
     const x = 1.98 + i * 7.655
     const longo = t.length > 24
-    partes.push(traco({ x, y: 5.52, w: 6.95, cor: n === 'II' ? C.verde : C.linha }))
+    partes.push(traco({ x, y: 5.52, w: 6.95, cor: n === destaque ? C.verde : C.linha }))
     partes.push(texto({ x, y: 5.91, w: 7.09, h: 2.02, runs: [{ t: n, sz: 4800, b: true, f: 'g', cor: C.verde }] }))
     partes.push(texto({ x, y: 8.08, w: 7.09, h: longo ? 2.4 : 1.62, runs: [{ t, sz: 2000, b: true, f: 'g' }] }))
     partes.push(texto({ x, y: longo ? 10.76 : 9.98, w: 7.09, h: 1.35, runs: [{ t: sub, sz: 1300, cor: C.cinza }] }))
@@ -301,7 +303,7 @@ function slidePartidos(d) {
 // ------------------------------------------------------------ exportação ---
 const SLIDE_DO_PAINEL = { rp: slideRP, impositivas: slideImpositivas, autores: slideAutores, partidos: slidePartidos }
 
-async function prepararCarga(d) {
+export async function prepararCarga(d) {
   return {
     ...d,
     semCapa: true,
@@ -311,9 +313,15 @@ async function prepararCarga(d) {
   }
 }
 
+// Slides da Seção II (divisória + panorama).
+export function slidesSecaoII(carga) {
+  return [divisoria(carga.capa?.ano), slideTotal(carga), slideRP(carga), slideImpositivas(carga), slideAutores(carga), slidePartidos(carga)]
+}
+
 // Apresentação da Seção II: capa, sumário, divisória, panorama e contracapa.
 export async function exportarPanorama(d) {
   reiniciarIds()
+  definirEscala(1)
   const carga = await prepararCarga(d)
   const slides = [
     capa(carga), sumario(), divisoria(carga.capa?.ano),
@@ -329,6 +337,7 @@ export async function exportarSlidePanorama(d, id) {
   const fn = SLIDE_DO_PAINEL[id]
   if (!fn) return false
   reiniciarIds()
+  definirEscala(1)
   const carga = await prepararCarga(d)
   await baixarPacote(carga, [fn(carga)], `panorama ${id}`)
   return true
