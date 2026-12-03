@@ -21,14 +21,14 @@ const REL_BRASAO = 'rId9'
 const REL_FOTO = 'rIdFoto'
 
 // Paleta e fontes do documento de referência.
-const C = {
+export const C = {
   escuro: '1C2620', claro: 'F2F0EA', verde: '8FCBA2', cinza: 'A3B1A7',
   fonte: '93A399', linha: '3A4B40', linha2: '34443A', bege: 'EDEBE3',
   verdeEsc: '2F5A43', txtBege: '4F5E54', suave: 'D5DCD7',
 }
-const F = { g: 'Space Grotesk', s: 'IBM Plex Sans', m: 'IBM Plex Mono' }
+export const F = { g: 'Space Grotesk', s: 'IBM Plex Sans', m: 'IBM Plex Mono' }
 
-function esc(s) {
+export function esc(s) {
   return String(s ?? '')
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&apos;')
@@ -37,8 +37,9 @@ function esc(s) {
 // ------------------------------------------------------------ formas ---
 let ID = 10
 const novoId = () => ID++
+export const reiniciarIds = () => { ID = 10 }
 
-function run({ t, sz = 1800, b, cor = C.claro, f = 's', spc }) {
+export function run({ t, sz = 1800, b, cor = C.claro, f = 's', spc }) {
   const fonte = F[f] || f
   return (
     `<a:r><a:rPr lang="pt-BR" sz="${sz}"${b ? ' b="1"' : ''} kern="0"${spc ? ` spc="${spc}"` : ''} dirty="0">` +
@@ -49,7 +50,7 @@ function run({ t, sz = 1800, b, cor = C.claro, f = 's', spc }) {
 }
 
 // Caixa de texto: `paras` = [{ algn, lnSpc (%), runs: [...] }] (ou `runs` direto).
-function texto({ x, y, w, h, paras, runs, algn = 'l', anchor = 't', lnSpc, nome = 'Texto' }) {
+export function texto({ x, y, w, h, paras, runs, algn = 'l', anchor = 't', lnSpc, nome = 'Texto' }) {
   const ps = (paras || [{ runs, algn, lnSpc }]).map((p) =>
     `<a:p><a:pPr marL="0" indent="0" algn="${p.algn || algn}">` +
     (p.lnSpc || lnSpc ? `<a:lnSpc><a:spcPct val="${Math.round((p.lnSpc || lnSpc) * 1000)}"/></a:lnSpc>` : '') +
@@ -65,7 +66,7 @@ function texto({ x, y, w, h, paras, runs, algn = 'l', anchor = 't', lnSpc, nome 
   )
 }
 
-function ret({ x, y, w, h, cor, alpha, nome = 'Forma' }) {
+export function ret({ x, y, w, h, cor, alpha, nome = 'Forma' }) {
   const a = alpha != null ? `<a:alpha val="${alpha}"/>` : ''
   return (
     `<p:sp><p:nvSpPr><p:cNvPr id="${novoId()}" name="${esc(nome)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
@@ -76,19 +77,19 @@ function ret({ x, y, w, h, cor, alpha, nome = 'Forma' }) {
 }
 
 // Degradê horizontal da capa (opaco à esquerda, transparente à direita).
-function degrade() {
+export function degrade(w = W, h = H) {
   const gs = [[0, 100000], [38000, 94000], [70000, 35000], [100000, 10000]]
     .map(([pos, al]) => `<a:gs pos="${pos}"><a:srgbClr val="${C.escuro}"><a:alpha val="${al}"/></a:srgbClr></a:gs>`).join('')
   return (
     `<p:sp><p:nvSpPr><p:cNvPr id="${novoId()}" name="Véu"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
-    `<p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cm(W)}" cy="${cm(H)}"/></a:xfrm>` +
+    `<p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cm(w)}" cy="${cm(h)}"/></a:xfrm>` +
     `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:gradFill rotWithShape="1"><a:gsLst>${gs}</a:gsLst>` +
     '<a:lin ang="0" scaled="0"/></a:gradFill><a:ln><a:noFill/></a:ln></p:spPr>' +
     '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="pt-BR"/></a:p></p:txBody></p:sp>'
   )
 }
 
-function img({ rel, x, y, w, h, nome = 'Imagem', recorte }) {
+export function img({ rel, x, y, w, h, nome = 'Imagem', recorte }) {
   return (
     `<p:pic><p:nvPicPr><p:cNvPr id="${novoId()}" name="${esc(nome)}" descr="${esc(nome)}"/>` +
     '<p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>' +
@@ -99,18 +100,29 @@ function img({ rel, x, y, w, h, nome = 'Imagem', recorte }) {
   )
 }
 
+// Linha (traço) horizontal ou vertical com espessura em pt.
+export function traco({ x, y, w = 0, h = 0, cor, pt = 1 }) {
+  return (
+    `<p:sp><p:nvSpPr><p:cNvPr id="${novoId()}" name="Linha"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
+    `<p:spPr><a:xfrm><a:off x="${cm(x)}" y="${cm(y)}"/><a:ext cx="${cm(w)}" cy="${cm(h)}"/></a:xfrm>` +
+    '<a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:noFill/>' +
+    `<a:ln w="${Math.round(pt * 12700)}"><a:solidFill><a:srgbClr val="${cor}"/></a:solidFill></a:ln></p:spPr>` +
+    '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="pt-BR"/></a:p></p:txBody></p:sp>'
+  )
+}
+
 const brasao = (x, y, lado = 3.39) => img({ rel: REL_BRASAO, x, y, w: lado, h: lado, nome: 'Brasão' })
 
 // ------------------------------------------------------------ números ---
-const intBR = (v) => Math.round(v || 0).toLocaleString('pt-BR')
-function curto(v) {
+export const intBR = (v) => Math.round(v || 0).toLocaleString('pt-BR')
+export function curto(v) {
   const a = Math.abs(v || 0)
   if (a >= 1e9) return `R$ ${(v / 1e9).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} bi`
   if (a >= 1e6) return `R$ ${(v / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mi`
   if (a >= 1e3) return `R$ ${Math.round(v / 1e3).toLocaleString('pt-BR')} mil`
   return `R$ ${intBR(v)}`
 }
-const POR_EXTENSO = ['zero', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez']
+export const POR_EXTENSO = ['zero', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez']
 const extenso = (n) => (n >= 0 && n <= 10 ? POR_EXTENSO[n] : String(n))
 const listaE = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} e ${xs[xs.length - 1]}`)
 
@@ -540,7 +552,7 @@ function resumoGrupo(estados) {
 }
 
 export async function exportarPortfolioEmendas(d) {
-  ID = 10
+  reiniciarIds()
   const agg = d.porEstado || { anos: [], grupos: [], outros: [] }
   const fotoBytes = await bytesDeUrl(fotoCongresso)
   const carga = {
