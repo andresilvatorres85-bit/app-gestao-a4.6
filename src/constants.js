@@ -15,7 +15,7 @@ export const ESTADOS = [
 
 // Assuntos possíveis para contatos com Assessores Parlamentares do Exército
 // Assuntos dos lançamentos AsPar EB e OM.
-export const ASSUNTOS_ASPAR = ["Cartilha", "Dúvida", "Ajuste de emenda", "Execução orçamentária", "Outros"];
+export const ASSUNTOS_ASPAR = ["Cartilha", "Dúvida", "Ajuste de emenda", "Execução orçamentária", "Pedidos de parlamentar", "Outros"];
 
 // Órgãos/consultorias disponíveis no lançamento de Consultor
 export const ORGAOS_CONSULTORIA = [
