@@ -129,9 +129,9 @@ export default function ChecklistCard({ titulo, lista, tom, itens = [], adiciona
 
   const linha = (i, nivel, aberta) => {
     const subs = (filhos.get(i.id) || []).filter((f) => (aberta ? !f.feito : true));
-    const classeAlvo = arrasto?.alvo === i.id ? ` chk-alvo-${arrasto.lado}` : "";
+    const classeAlvo = arrasto && arrasto.alvo && arrasto.alvo === i.id ? ` chk-alvo-${arrasto.lado}` : "";
     return (
-      <li key={i.id} className={`chk-no${arrasto?.id === i.id ? " chk-arrastando" : ""}`}>
+      <li key={i.id} className={`chk-no${arrasto && arrasto.id === i.id ? " chk-arrastando" : ""}`}>
         <div data-chk-id={aberta ? i.id : undefined}
           className={`chk-item ${i.feito ? "chk-item-feito" : ""}${classeAlvo}`}>
           {aberta && (

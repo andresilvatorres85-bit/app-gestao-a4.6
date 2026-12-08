@@ -70,7 +70,8 @@ export function useChecklists(session) {
       ...(paiId ? { pai_id: paiId } : {}),
     };
     // otimista: já aparece na lista antes da confirmação do servidor.
-    const provisorio = { id: "tmp_" + Math.random().toString(36).slice(2, 9), ...mapItem(rec) };
+    // (o id provisório vem DEPOIS do mapItem, senão o id indefinido de `rec` o apaga)
+    const provisorio = { ...mapItem(rec), id: "tmp_" + Math.random().toString(36).slice(2, 9) };
     setItens((prev) => ordenar([...prev, provisorio]));
     const res = await supabase.from("checklist_itens").insert(rec).select().single();
     if (!res.error) recarregar();
