@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { fmtCompacto, fmtInt, fmtPct } from '../dados.js'
+import { fmtCompacto, fmtInt, fmtPct, fmtMilhoes } from '../dados.js'
 import {
   AGREGADOS, FASES, FASE_ROTULOS, IDX_PL, IDX_AUTOGRAFO,
   porAgregado, porUO, porRP, ciclos, plVsAutografo, acoesOrdenadas, porGND,
@@ -411,13 +411,15 @@ export default function AbaPLOA({
                 </span>
                 {a.fases.map((v, i) => {
                   const pct = a.variacoes[i]
+                  // variação também em valor: quanto a fase somou/tirou da anterior
+                  const delta = i > 0 ? v - (a.fases[i - 1] || 0) : 0
                   return (
                     <span role="cell" key={i} className="ciclo-cel">
                       <span className="ciclo-val">{fmtBi(v)}</span>
                       <span className={pct === null || pct === 0 ? 'var-nula' : pct > 0 ? 'var-sobe' : 'var-desce'}>
                         {i === 0 ? 'partida' : pct === null ? '—' : pct === 0
                           ? 'sem alteração'
-                          : `${pct > 0 ? '▲' : '▼'} ${fmtPct(Math.abs(pct))}`}
+                          : `${pct > 0 ? '▲' : '▼'} ${fmtPct(Math.abs(pct))} · ${delta >= 0 ? '+' : '−'}${fmtMilhoes(Math.abs(delta))}`}
                       </span>
                     </span>
                   )
