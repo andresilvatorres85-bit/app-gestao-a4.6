@@ -648,14 +648,17 @@ function graficoLinhas({ cats, series, formato = FMT_BI, legenda = true, yMin, y
 // cada célula leva o próprio preenchimento.
 // `texto` pode ser uma lista de trechos ({ t, cor, b, sz }) para misturar
 // cores na mesma célula (valor + variação colorida, como na tela).
+// `texto` também pode ser uma lista de linhas (cada uma, uma lista de trechos):
+// { linhas: [[...], [...]] } vira um parágrafo por linha.
 function celula(texto, o = {}) {
   const base = { sz: o.sz || 1100, b: o.b, cor: o.cor || TINTA_2 }
-  const p = paragrafo({
-    algn: o.algn || 'r',
-    runs: Array.isArray(texto)
-      ? texto.map((r) => ({ ...base, ...Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined)) }))
-      : [{ t: texto, ...base }],
-  })
+  const trechos = (lista) => lista.map((r) => ({ ...base, ...Object.fromEntries(Object.entries(r).filter(([, v]) => v !== undefined)) }))
+  const p = texto && texto.linhas
+    ? texto.linhas.map((l) => paragrafo({ algn: o.algn || 'r', runs: trechos(l) })).join('')
+    : paragrafo({
+      algn: o.algn || 'r',
+      runs: Array.isArray(texto) ? trechos(texto) : [{ t: texto, ...base }],
+    })
   const fundo = o.fundo
     ? `<a:solidFill><a:srgbClr val="${o.fundo}"/></a:solidFill>`
     : '<a:noFill/>'
@@ -685,10 +688,10 @@ function tabela(o) {
   const corpo = o.linhas
     .map(
       (linha) =>
-        `<a:tr h="${cm(0.78)}">` +
+        `<a:tr h="${cm(o.alturaLinha || 0.78)}">` +
         linha
           .map((c, i) =>
-            celula(typeof c === 'object' ? (c.runs || c.t) : c, {
+            celula(typeof c === 'object' ? (c.linhas ? { linhas: c.linhas } : (c.runs || c.t)) : c, {
               algn: i === 0 ? 'l' : 'r',
               b: i === 0 || (typeof c === 'object' && c.b),
               sz,
@@ -1185,7 +1188,7 @@ function umSlideGrafico(d, o) {
       ? corpoRosca(o)
       : o.tabela && o.grafico
       ? (() => {
-          const hTab = 0.85 + 0.78 * o.tabela.linhas.length
+          const hTab = 0.85 + (o.tabela.alturaLinha || 0.78) * o.tabela.linhas.length
           const hGraf = 13.5 - hTab - 0.3
           return quadroGrafico({ id: 5, nome: o.titulo, x: 1.4, y: 3.5, w: 31, h: hGraf, rel: 'rId2' }) +
             tabela({ ...o.tabela, id: 7, nome: `${o.titulo} — tabela`, x: 1.4, y: 3.5 + hGraf + 0.3, w: 31, h: hTab })
@@ -1693,6 +1696,7 @@ function paineisPLOA(d) {
       // fase anterior.
       tabela: {
         cabecalho: ['Força', ...FASES_PPTX],
+        alturaLinha: 1.05, // duas linhas por célula: valor e variação
         larguras: [31 - 4.9 * FASES_PPTX.length, ...FASES_PPTX.map(() => 4.9)],
         // As Forças e, por último, o total de cada fase (o número que a tela
         // mostra sobre cada grupo de colunas).
@@ -1709,12 +1713,16 @@ function paineisPLOA(d) {
             const vari = i === 0 ? { t: 'partida', cor: FRACA }
               : p === null || !Number.isFinite(p) ? { t: '—', cor: FRACA }
               : p === 0 ? { t: 'sem alteração', cor: FRACA }
-              : { t: `${p > 0 ? '▲' : '▼'} ${fmtPct(Math.abs(p))}`, cor: p > 0 ? '0A6B4A' : 'A83A2C' }
+              : { t: `${p > 0 ? '▲' : '▼'} ${fmtPct(Math.abs(p))} · ${v - a.fases[i - 1] >= 0 ? '+' : '−'}${fmtMilhoes(Math.abs(v - a.fases[i - 1]))}`,
+                  cor: p > 0 ? '0A6B4A' : 'A83A2C' }
             const vazio = semAut && i === a.fases.length - 1
+            // valor numa linha; variação (% e R$ mi) na linha de baixo
             return {
               b: a.total,
-              runs: [{ t: vazio ? '—' : `${biRot(v)}  `, b: a.total || undefined },
-                ...(vazio ? [] : [{ ...vari, b: true, sz: 850 }])],
+              linhas: vazio ? [[{ t: '—' }]] : [
+                [{ t: biRot(v), b: a.total || undefined }],
+                [{ ...vari, b: true, sz: 800 }],
+              ],
             }
           }),
         ]),
