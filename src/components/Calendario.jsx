@@ -101,14 +101,6 @@ function expandir(eventos, rIni, rFim) {
 }
 
 // =========================================================================
-// Itens concluídos ficam nos cards PENDÊNCIAS e ASSUNTOS BRIEFING só por 10
-// dias a partir da conclusão (feito_em); depois saem da tela (não são apagados).
-const DIAS_CONCLUIDOS = 10;
-function visivelNoCard(i) {
-  if (!i.feito || !i.feitoEm) return true;
-  return Date.now() - new Date(i.feitoEm).getTime() <= DIAS_CONCLUIDOS * 86400000;
-}
-
 export default function Calendario({
   eventos = [], calendarios = [], inserir, atualizar, excluir,
   excluirOcorrencia, atualizarOcorrencia,
@@ -237,14 +229,14 @@ export default function Calendario({
             onReordenar={reordenarAgendas} />}
 
           {pode("calendario.pendencias") && <ChecklistCard titulo="PENDÊNCIAS" lista="pendencias" tom="vermelho"
-            itens={(checklists.itens || []).filter((i) => i.lista === "pendencias" && visivelNoCard(i))}
+            itens={(checklists.itens || []).filter((i) => i.lista === "pendencias")}
             adicionar={checklists.adicionar} alternar={checklists.alternar}
-            editar={checklists.editar} remover={checklists.remover} />}
+            editar={checklists.editar} remover={checklists.remover} reordenar={checklists.reordenar} />}
 
           {pode("calendario.briefing") && <ChecklistCard titulo="ASSUNTOS BRIEFING" lista="briefing" tom="azul"
-            itens={(checklists.itens || []).filter((i) => i.lista === "briefing" && visivelNoCard(i))}
+            itens={(checklists.itens || []).filter((i) => i.lista === "briefing")}
             adicionar={checklists.adicionar} alternar={checklists.alternar}
-            editar={checklists.editar} remover={checklists.remover} />}
+            editar={checklists.editar} remover={checklists.remover} reordenar={checklists.reordenar} />}
         </div>
 
         {verAgenda && <div className="cal-principal">
