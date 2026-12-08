@@ -12,7 +12,7 @@ create table if not exists public.registros (
   uf text,                      -- UF do parlamentar, ou estado do assessor (AsPar EB)
   papel text,                   -- 'S' Senador | 'AS' Asse.Sen | 'D' Deputado | 'AD' Asse.Dep | 'C' Consultor | 'AE' AsPar EB | 'OM' Organização Militar
   espectro text,                -- 'E' Esquerda | 'D' Direita | 'C' Centro
-  assunto text,                 -- AsPar EB e OM: 'Cartilha' | 'Dúvida' | 'Ajuste de emenda' | 'Execução orçamentária' | 'Outros'
+  assunto text,                 -- AsPar EB e OM: 'Cartilha' | 'Dúvida' | 'Ajuste de emenda' | 'Execução orçamentária' | 'Pedidos de parlamentar' | 'Outros'
   autor text not null,          -- quem lançou o registro
   protocolo text,
   criado_em timestamptz not null default now()
