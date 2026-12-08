@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Landmark, Building2, UserCog, ShieldCheck } from "lucide-react";
+import { Plus, Landmark, Building2, UserCog, ShieldCheck, Castle } from "lucide-react";
 import { Field } from "./UI.jsx";
 import { UFS, ESTADOS, ASSUNTOS_ASPAR, ORGAOS_CONSULTORIA, MESES_LONGO, ESP_LABEL } from "../constants.js";
 import { protocolo, todayParts } from "../helpers.js";
@@ -7,12 +7,13 @@ import { supabase } from "../lib/supabaseClient.js";
 
 export default function NovoRegistro({ onSaved, nextProtocolo, partidos, mapaEspectro, autorAtual, emailAtual }) {
   const hoje = todayParts();
-  const [tipo, setTipo] = useState("Dep"); // 'Sen' | 'Dep' | 'Consultor' | 'AsPar'
+  const [tipo, setTipo] = useState("Dep"); // 'Sen' | 'Dep' | 'Consultor' | 'AsPar' | 'OM'
   const [nome, setNome] = useState("");
   const [partido, setPartido] = useState("");
   const [uf, setUf] = useState("");
   const [orgao, setOrgao] = useState("");
   const [estadoAspar, setEstadoAspar] = useState("");
+  const [om, setOm] = useState("");               // Organização Militar (texto livre)
   const [assunto, setAssunto] = useState("");
   const [papelDireto, setPapelDireto] = useState(false);
   const [dia, setDia] = useState(hoje.d);
@@ -27,7 +28,7 @@ export default function NovoRegistro({ onSaved, nextProtocolo, partidos, mapaEsp
 
   function limpar() {
     setNome(""); setPartido(""); setUf(""); setOrgao("");
-    setEstadoAspar(""); setAssunto(""); setPapelDireto(false); setErro("");
+    setEstadoAspar(""); setOm(""); setAssunto(""); setPapelDireto(false); setErro("");
   }
 
   async function submeter(e) {
@@ -41,6 +42,10 @@ export default function NovoRegistro({ onSaved, nextProtocolo, partidos, mapaEsp
       if (!nome.trim()) { setErro("Informe o nome do assessor."); return; }
       if (!estadoAspar) { setErro("Selecione o estado do assessor."); return; }
       if (!assunto) { setErro("Selecione o assunto."); return; }
+    } else if (tipo === "OM") {
+      if (!nome.trim()) { setErro("Informe o nome do contato."); return; }
+      if (!om.trim()) { setErro("Informe a Organização Militar."); return; }
+      if (!assunto) { setErro("Selecione o assunto."); return; }
     } else {
       if (!nome.trim()) { setErro("Informe o nome do parlamentar."); return; }
       if (!partido.trim()) { setErro("Informe o partido."); return; }
@@ -50,6 +55,7 @@ export default function NovoRegistro({ onSaved, nextProtocolo, partidos, mapaEsp
     let role;
     if (tipo === "Consultor") role = "C";
     else if (tipo === "AsPar") role = "AE";
+    else if (tipo === "OM") role = "OM";
     else if (tipo === "Sen") role = papelDireto ? "S" : "AS";
     else role = papelDireto ? "D" : "AD";
 
@@ -57,11 +63,14 @@ export default function NovoRegistro({ onSaved, nextProtocolo, partidos, mapaEsp
       dia: Number(dia), mes: Number(mes), ano: Number(ano),
       funcao: tipo === "AsPar" ? "AsPar EB" : tipo,
       nome: nome.trim(),
-      partido: tipo === "Consultor" ? (orgao.trim() || null) : (tipo === "AsPar" ? null : partido.trim().toUpperCase()),
-      uf: tipo === "AsPar" ? estadoAspar : (tipo === "Consultor" ? null : (uf || null)),
+      // OM: o nome da organização vai em `partido` (como o órgão do Consultor)
+      partido: tipo === "Consultor" ? (orgao.trim() || null)
+        : tipo === "OM" ? om.trim()
+        : (tipo === "AsPar" ? null : partido.trim().toUpperCase()),
+      uf: tipo === "AsPar" ? estadoAspar : ((tipo === "Consultor" || tipo === "OM") ? null : (uf || null)),
       papel: role,
-      espectro: (tipo === "Consultor" || tipo === "AsPar") ? null : espFinal,
-      assunto: tipo === "AsPar" ? assunto : null,
+      espectro: (tipo === "Consultor" || tipo === "AsPar" || tipo === "OM") ? null : espFinal,
+      assunto: (tipo === "AsPar" || tipo === "OM") ? assunto : null,
       autor: autorAtual,
       protocolo: protocolo(ano, nextProtocolo),
     };
@@ -80,6 +89,7 @@ export default function NovoRegistro({ onSaved, nextProtocolo, partidos, mapaEsp
     ["Dep", "Deputado", Building2],
     ["Consultor", "Consultor", UserCog],
     ["AsPar", "AsPar EB", ShieldCheck],
+    ["OM", "OM", Castle],
   ];
 
   return (
@@ -103,7 +113,8 @@ export default function NovoRegistro({ onSaved, nextProtocolo, partidos, mapaEsp
             <input className="input" value={nome} onChange={e => setNome(e.target.value)}
               placeholder={
                 tipo === "Consultor" ? "Nome do consultor" :
-                tipo === "AsPar" ? "Nome do assessor" : "Nome do parlamentar"
+                tipo === "AsPar" ? "Nome do assessor" :
+                tipo === "OM" ? "Nome do contato na OM" : "Nome do parlamentar"
               } />
           </Field>
 
@@ -151,12 +162,19 @@ export default function NovoRegistro({ onSaved, nextProtocolo, partidos, mapaEsp
             </Field>
           ) : (
             <>
-              <Field label="Estado do assessor" required>
-                <select className="input" value={estadoAspar} onChange={e => setEstadoAspar(e.target.value)}>
-                  <option value="">Selecione o estado…</option>
-                  {ESTADOS.map(e => <option key={e.uf} value={e.uf}>{e.nome} ({e.uf})</option>)}
-                </select>
-              </Field>
+              {tipo === "OM" ? (
+                <Field label="Organização Militar" required>
+                  <input className="input" value={om} onChange={e => setOm(e.target.value)}
+                    placeholder="Ex.: Comando Militar da Amazônia" />
+                </Field>
+              ) : (
+                <Field label="Estado do assessor" required>
+                  <select className="input" value={estadoAspar} onChange={e => setEstadoAspar(e.target.value)}>
+                    <option value="">Selecione o estado…</option>
+                    {ESTADOS.map(e => <option key={e.uf} value={e.uf}>{e.nome} ({e.uf})</option>)}
+                  </select>
+                </Field>
+              )}
               <Field label="Assunto" required>
                 <select className="input" value={assunto} onChange={e => setAssunto(e.target.value)}>
                   <option value="">Selecione o assunto…</option>
