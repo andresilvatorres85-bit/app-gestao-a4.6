@@ -97,7 +97,7 @@ export default function Dashboard({ allRecords, novos, objetoEmendas = [], onEdi
 
   // ---- Por função (somado no período) ----
   const porPapel = useMemo(() => {
-    const ordem = ["S", "AS", "D", "AD", "C", "AE"];
+    const ordem = ["S", "AS", "D", "AD", "C", "AE", "OM"];
     return ordem.map(code => ({
       papel: PAPEL_LABEL_CURTO[code],
       total: registrosSel.filter(r => r.role === code).length,
@@ -130,7 +130,7 @@ export default function Dashboard({ allRecords, novos, objetoEmendas = [], onEdi
   const topPartidos = useMemo(() => {
     const cont = {};
     for (const r of registrosSel) {
-      if (!r.p) continue;
+      if (!r.p || r.role === "OM") continue; // OM não é partido nem consultoria
       cont[r.p] = (cont[r.p] || 0) + 1;
     }
     return Object.entries(cont)

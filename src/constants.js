@@ -14,7 +14,8 @@ export const ESTADOS = [
 ];
 
 // Assuntos possíveis para contatos com Assessores Parlamentares do Exército
-export const ASSUNTOS_ASPAR = ["Cartilha", "Dúvida", "Ajuste de emenda"];
+// Assuntos dos lançamentos AsPar EB e OM.
+export const ASSUNTOS_ASPAR = ["Cartilha", "Dúvida", "Ajuste de emenda", "Execução orçamentária", "Outros"];
 
 // Órgãos/consultorias disponíveis no lançamento de Consultor
 export const ORGAOS_CONSULTORIA = [
@@ -27,8 +28,9 @@ export const ORGAOS_CONSULTORIA = [
 export const MESES = ["", "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 export const MESES_LONGO = ["", "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
-// role: S=Senador, AS=Asse.Sen, D=Deputado, AD=Asse.Dep, C=Consultor, AE=AsPar EB
-export const PAPEL_LABEL = { S: "Senador", AS: "Assessor de Senador", D: "Deputado", AD: "Assessor de Deputado", C: "Consultor", AE: "AsPar EB" };
-export const PAPEL_LABEL_CURTO = { S: "Senador", AS: "Asse. Sen.", D: "Deputado", AD: "Asse. Dep.", C: "Consultor", AE: "AsPar EB" };
+// role: S=Senador, AS=Asse.Sen, D=Deputado, AD=Asse.Dep, C=Consultor, AE=AsPar EB,
+// OM=Organização Militar (nome da OM gravado em `partido`, como o órgão do Consultor)
+export const PAPEL_LABEL = { S: "Senador", AS: "Assessor de Senador", D: "Deputado", AD: "Assessor de Deputado", C: "Consultor", AE: "AsPar EB", OM: "Organização Militar" };
+export const PAPEL_LABEL_CURTO = { S: "Senador", AS: "Asse. Sen.", D: "Deputado", AD: "Asse. Dep.", C: "Consultor", AE: "AsPar EB", OM: "OM" };
 export const ESP_LABEL = { E: "Esquerda", D: "Direita", C: "Centro" };
 export const ESP_COR = { E: "var(--esq)", D: "var(--dir)", C: "var(--cen)" };

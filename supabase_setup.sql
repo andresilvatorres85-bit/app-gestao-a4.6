@@ -6,13 +6,13 @@ create table if not exists public.registros (
   dia int,
   mes int not null,
   ano int not null,
-  funcao text not null,        -- 'Sen' | 'Dep' | 'Consultor' | 'AsPar EB'
+  funcao text not null,        -- 'Sen' | 'Dep' | 'Consultor' | 'AsPar EB' | 'OM'
   nome text not null,
-  partido text,                 -- sigla do partido, ou órgão/consultoria para consultores
+  partido text,                 -- sigla do partido, órgão/consultoria (consultores) ou nome da OM (OM)
   uf text,                      -- UF do parlamentar, ou estado do assessor (AsPar EB)
-  papel text,                   -- 'S' Senador | 'AS' Asse.Sen | 'D' Deputado | 'AD' Asse.Dep | 'C' Consultor | 'AE' AsPar EB
+  papel text,                   -- 'S' Senador | 'AS' Asse.Sen | 'D' Deputado | 'AD' Asse.Dep | 'C' Consultor | 'AE' AsPar EB | 'OM' Organização Militar
   espectro text,                -- 'E' Esquerda | 'D' Direita | 'C' Centro
-  assunto text,                 -- usado só no AsPar EB: 'Cartilha' | 'Dúvida' | 'Ajuste de emenda'
+  assunto text,                 -- AsPar EB e OM: 'Cartilha' | 'Dúvida' | 'Ajuste de emenda' | 'Execução orçamentária' | 'Outros'
   autor text not null,          -- quem lançou o registro
   protocolo text,
   criado_em timestamptz not null default now()

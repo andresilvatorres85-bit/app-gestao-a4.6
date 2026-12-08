@@ -74,7 +74,7 @@ export default function Historico({ allRecords, onDelete }) {
                 <td className="mono">{r.uf || "—"}</td>
                 <td>{r.role ? PAPEL_LABEL_CURTO[r.role] : <span className="muted">não categorizado</span>}</td>
                 <td>
-                  {r.role === "AE"
+                  {r.role === "AE" || r.role === "OM"
                     ? (r.assunto ? <Badge tone="aspar">{r.assunto}</Badge> : "—")
                     : (r.esp ? <Badge tone={r.esp}>{ESP_LABEL[r.esp]}</Badge> : "—")}
                 </td>

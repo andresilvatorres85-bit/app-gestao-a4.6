@@ -115,7 +115,7 @@ export function dadosEvolucaoMensal(registros, anos, meses) {
 }
 
 export function dadosPorFuncao(registros) {
-  const ordem = ["S", "AS", "D", "AD", "C", "AE"];
+  const ordem = ["S", "AS", "D", "AD", "C", "AE", "OM"];
   const labels = ordem.map(c => PAPEL_LABEL_CURTO[c]);
   const values = ordem.map(c => registros.filter(r => r.role === c).length);
   return { labels, values };
@@ -141,7 +141,7 @@ export function dadosTopGabinetes(registros, n = 10) {
 export function dadosTopPartidos(registros, n = 10) {
   const cont = {};
   for (const r of registros) {
-    if (!r.p) continue;
+    if (!r.p || r.role === "OM") continue; // OM não é partido nem consultoria
     cont[r.p] = (cont[r.p] || 0) + 1;
   }
   const ord = Object.entries(cont).sort((a, b) => b[1] - a[1]).slice(0, n);
