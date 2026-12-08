@@ -87,6 +87,8 @@ export default function AbaPLOA({
   // Ciclo: as fases viram o EIXO e cada Força é uma série. É o inverso do
   // Histórico (onde o eixo é o ano) e pela mesma razão — no eixo vai a
   // dimensão ordenada, e a ordem do rito é tão ordenada quanto a do tempo.
+  // Fases cujo total das Forças é zero: o rito ainda não chegou nelas.
+  const faseZerada = FASE_ROTULOS.map((_, i) => cicloDados.every((a) => !a.fases[i]))
   const serieCiclo = cicloDados.map((a) => ({
     chave: a.id, rotulo: a.rotulo, cor: a.cor, valores: a.fases,
   }))
@@ -410,6 +412,16 @@ export default function AbaPLOA({
                   {a.rotulo}
                 </span>
                 {a.fases.map((v, i) => {
+                  // Fase com total zerado (ainda não ocorreu na planilha): não
+                  // mostra valor nem variação, que pareceria corte de 100%.
+                  if (faseZerada[i]) {
+                    return (
+                      <span role="cell" key={i} className="ciclo-cel">
+                        <span className="ciclo-val">—</span>
+                        <span className="var-nula">—</span>
+                      </span>
+                    )
+                  }
                   const pct = a.variacoes[i]
                   // variação também em valor: quanto a fase somou/tirou da anterior
                   const delta = i > 0 ? v - (a.fases[i - 1] || 0) : 0

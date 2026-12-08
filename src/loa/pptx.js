@@ -1715,7 +1715,9 @@ function paineisPLOA(d) {
               : p === 0 ? { t: 'sem alteração', cor: FRACA }
               : { t: `${p > 0 ? '▲' : '▼'} ${fmtPct(Math.abs(p))} · ${v - a.fases[i - 1] >= 0 ? '+' : '−'}${fmtMilhoes(Math.abs(v - a.fases[i - 1]))}`,
                   cor: p > 0 ? '0A6B4A' : 'A83A2C' }
-            const vazio = semAut && i === a.fases.length - 1
+            // fase com total zerado (rito ainda não chegou nela) ou autógrafo
+            // ausente: sem valor nem variação, que pareceria corte de 100%
+            const vazio = (semAut && i === a.fases.length - 1) || d.ciclos.every((c) => !c.fases[i])
             // valor numa linha; variação (% e R$ mi) na linha de baixo
             return {
               b: a.total,
