@@ -1,12 +1,16 @@
 import { useState, useMemo, useEffect } from "react";
-import { Search, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
-import { Badge } from "./UI.jsx";
+import { Search, ChevronLeft, ChevronRight, Trash2, Pencil, X } from "lucide-react";
+import { Badge, ModalFundo } from "./UI.jsx";
+import NovoRegistro from "./NovoRegistro.jsx";
 import { MESES_LONGO, PAPEL_LABEL, PAPEL_LABEL_CURTO, ESP_LABEL } from "../constants.js";
 import { fmtData, chaveOrdenacao } from "../helpers.js";
 
 const PAGE_SIZE = 40;
 
-export default function Historico({ allRecords, onDelete }) {
+// `onEditado` e os dados do formulário (partidos, mapaEspectro, autorAtual)
+// servem à edição dos lançamentos feitos pelo app (os da planilha não mudam).
+export default function Historico({ allRecords, onDelete, onEditado, partidos = [], mapaEspectro = {}, autorAtual, emailAtual }) {
+  const [editando, setEditando] = useState(null);
   const [busca, setBusca] = useState("");
   const [ano, setAno] = useState("Todos");
   const [mes, setMes] = useState("Todos");
@@ -85,9 +89,14 @@ export default function Historico({ allRecords, onDelete }) {
                 </td>
                 <td>
                   {r.origem === "novo" && (
-                    <button className="icon-btn" title="Excluir lançamento" onClick={() => onDelete(r.id)}>
-                      <Trash2 size={14} />
-                    </button>
+                    <div className="hist-acoes">
+                      <button className="icon-btn" title="Editar lançamento" onClick={() => setEditando(r)}>
+                        <Pencil size={14} />
+                      </button>
+                      <button className="icon-btn" title="Excluir lançamento" onClick={() => onDelete(r.id)}>
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   )}
                 </td>
               </tr>
@@ -104,6 +113,22 @@ export default function Historico({ allRecords, onDelete }) {
         <span className="page-info">Página {pagina} de {totalPaginas} · {filtrados.length.toLocaleString("pt-BR")} registros</span>
         <button className="icon-btn" disabled={pagina >= totalPaginas} onClick={() => setPagina(p => p + 1)}><ChevronRight size={16} /></button>
       </div>
+      {editando && (
+        <ModalFundo onFechar={() => setEditando(null)}>
+          <div className="modal-caixa reg-edit-modal">
+            <div className="modal-cab">
+              <h2>Editar lançamento · protocolo {editando.protocolo || "—"}</h2>
+              <button type="button" className="icon-btn" title="Fechar" onClick={() => setEditando(null)}><X size={18} /></button>
+            </div>
+            <div className="modal-corpo">
+              <NovoRegistro registro={editando} partidos={partidos} mapaEspectro={mapaEspectro}
+                autorAtual={autorAtual} emailAtual={emailAtual} nextProtocolo={0}
+                onCancelar={() => setEditando(null)}
+                onSaved={(row) => { setEditando(null); onEditado?.(row); }} />
+            </div>
+          </div>
+        </ModalFundo>
+      )}
     </div>
   );
 }

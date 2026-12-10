@@ -916,6 +916,11 @@ select.input option { background: var(--surface-solid); color: var(--ink); }
 }
 .prop-encerradas-sub { margin: 4px 0 14px; }
 
+/* MÉTRICAS › Histórico: editar/excluir lançamento */
+.hist-acoes { display: flex; gap: 2px; justify-content: flex-end; }
+.reg-edit-modal { width: min(760px, 100%); }
+.reg-edit-form .form-actions { gap: 8px; }
+
 /* Modal de edição/criação */
 .modal-fundo {
   position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.55);
