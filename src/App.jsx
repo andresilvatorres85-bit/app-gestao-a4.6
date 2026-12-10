@@ -154,6 +154,12 @@ export default function App() {
     setTimeout(() => setToast(null), 4000);
   }, []);
 
+  const handleEditado = useCallback((row) => {
+    setToast({ tipo: "ok", msg: `Lançamento ${row.protocolo || ""} atualizado` });
+    setTimeout(() => setToast(null), 4000);
+    carregarNovos();
+  }, [carregarNovos]);
+
   const handleDelete = useCallback(async (id) => {
     const { error } = await supabase.from("registros").delete().eq("id", id);
     if (error) {
@@ -287,7 +293,8 @@ export default function App() {
             editando={objetoEditando} onEditar={editarObjeto} onCancelarEdicao={() => setObjetoEditando(null)}
             partidos={partidos} autorAtual={autorAtual} emailAtual={emailAtual} />
         ) : (
-          <Historico allRecords={allRecords} onDelete={handleDelete} />
+          <Historico allRecords={allRecords} onDelete={handleDelete} onEditado={handleEditado}
+            partidos={partidos} mapaEspectro={mapaEspectro} autorAtual={autorAtual} emailAtual={emailAtual} />
         )}
       </main>
 

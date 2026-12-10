@@ -26,6 +26,10 @@ create policy "registros_insert_autenticados"
   on public.registros for insert to authenticated with check (true);
 create policy "registros_delete_autenticados"
   on public.registros for delete to authenticated using (true);
+-- Edição dos lançamentos (aba Histórico).
+drop policy if exists "registros_update_autenticados" on public.registros;
+create policy "registros_update_autenticados"
+  on public.registros for update to authenticated using (true) with check (true);
 
 -- ========== TABELA DE PARTIDOS (editável pelo app) ==========
 create table if not exists public.partidos (
