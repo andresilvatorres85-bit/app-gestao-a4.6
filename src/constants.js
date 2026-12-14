@@ -30,6 +30,7 @@ export const ORGAOS_CONSULTORIA = [
   { sigla: "CONOF", nome: "Consultoria de Orçamento da Câmara", grupo: "Consultorias e órgãos" },
   { sigla: "CONORF", nome: "Consultoria de Orçamento do Senado", grupo: "Consultorias e órgãos" },
   { sigla: "INOP", nome: "Instituto Nacional de Orçamento Público", grupo: "Consultorias e órgãos" },
+  { sigla: "SOF", nome: "Secretaria de Orçamento Federal", grupo: "Consultorias e órgãos" },
   { sigla: "CMO", nome: "Comissão Mista de Orçamento", grupo: "Comissões mistas do Congresso Nacional" },
   { sigla: "CCAI", nome: "Comissão Mista de Controle das Atividades de Inteligência", grupo: "Comissões mistas do Congresso Nacional" },
   { sigla: "CREDN", nome: "Comissão de Relações Exteriores e de Defesa Nacional", grupo: "Comissões da Câmara dos Deputados" },
