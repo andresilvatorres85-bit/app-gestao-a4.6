@@ -19,6 +19,7 @@ import Login from "./components/Login.jsx";
 import Dashboard from "./components/Dashboard.jsx";
 import NovoRegistro from "./components/NovoRegistro.jsx";
 import Historico from "./components/Historico.jsx";
+import { ASSUNTO_RENOMEADO } from "./constants.js";
 import Configuracoes from "./components/Configuracoes.jsx";
 // A aba LEXOR carrega ~1.200 propostas; só é baixada quando o usuário a abre.
 const Lexor = lazy(() => import("./components/Lexor.jsx"));
@@ -40,7 +41,7 @@ function mapDbRow(row) {
     id: row.id,
     d: row.dia, m: row.mes, y: row.ano,
     f: row.funcao, n: row.nome, p: row.partido, uf: row.uf,
-    role: row.papel, esp: row.espectro, assunto: row.assunto,
+    role: row.papel, esp: row.espectro, assunto: ASSUNTO_RENOMEADO[row.assunto] || row.assunto,
     autor: row.autor, protocolo: row.protocolo,
     criadoEm: row.criado_em ? new Date(row.criado_em).getTime() : null,
   };

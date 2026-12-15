@@ -15,7 +15,9 @@ export const ESTADOS = [
 
 // Assuntos possíveis para contatos com Assessores Parlamentares do Exército
 // Assuntos dos lançamentos AsPar EB e OM.
-export const ASSUNTOS_ASPAR = ["Cartilha", "Dúvida", "Ajuste de emenda", "Execução orçamentária", "Pedidos de parlamentar", "Outros"];
+export const ASSUNTOS_ASPAR = ["Cartilha", "Dúvida", "Emendas Parlamentares", "Execução orçamentária", "Pedidos de parlamentar", "SIOPLEEx", "Outros"];
+// Nomes antigos de assunto → nome atual (lançamentos já gravados no banco).
+export const ASSUNTO_RENOMEADO = { "Ajuste de emenda": "Emendas Parlamentares" };
 
 // Órgãos/consultorias disponíveis no lançamento de Consultor
 // Órgãos do lançamento "Consultor/Servidor", agrupados na lista suspensa.
