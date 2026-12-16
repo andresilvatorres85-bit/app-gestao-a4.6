@@ -12,7 +12,10 @@ import { Plus, X, Check, GripVertical, CornerDownRight } from "lucide-react";
 const MAX_NIVEL = 2;        // 0 = item, 1 = subitem, 2 = subitem de subitem
 const MAX_CONCLUIDOS = 5;
 
-export default function ChecklistCard({ titulo, lista, tom, itens = [], adicionar, alternar, editar, remover, reordenar }) {
+// `acao` (opcional): elemento à direita do título (ex.: link para o Calendário).
+// `recolherConcluidos`: os concluídos ficam escondidos atrás de um botão.
+export default function ChecklistCard({ titulo, lista, tom, itens = [], adicionar, alternar, editar, remover, reordenar, acao, recolherConcluidos = false, className = "" }) {
+  const [verFeitos, setVerFeitos] = useState(!recolherConcluidos);
   const [novo, setNovo] = useState("");
   const [editId, setEditId] = useState(null);
   const [rascunho, setRascunho] = useState("");
@@ -187,8 +190,10 @@ export default function ChecklistCard({ titulo, lista, tom, itens = [], adiciona
   };
 
   return (
-    <section className={`chk-card${tom ? ` chk-card-${tom}` : ""}${arrasto ? " chk-card-arrasto" : ""}`}>
-      <p className="chk-tit">{titulo}</p>
+    <section className={`chk-card${tom ? ` chk-card-${tom}` : ""}${arrasto ? " chk-card-arrasto" : ""}${className ? ` ${className}` : ""}`}>
+      {acao ? (
+        <div className="chk-cab"><p className="chk-tit">{titulo}</p>{acao}</div>
+      ) : <p className="chk-tit">{titulo}</p>}
 
       <div className="chk-add">
         <Plus size={14} className="chk-add-ico" />
@@ -203,7 +208,12 @@ export default function ChecklistCard({ titulo, lista, tom, itens = [], adiciona
       ) : (
         <>
           <ul className="chk-lista" ref={listaRef}>{raizesAbertas.map((i) => linha(i, 0, true))}</ul>
-          {feitos.length > 0 && (
+          {feitos.length > 0 && recolherConcluidos && (
+            <button type="button" className="chk-ver-feitos" aria-expanded={verFeitos} onClick={() => setVerFeitos((v) => !v)}>
+              {verFeitos ? "Ocultar concluídos" : `Mostrar concluídos (${feitos.length})`}
+            </button>
+          )}
+          {feitos.length > 0 && verFeitos && (
             <>
               <p className="chk-sep">
                 {feitosTodos.length > MAX_CONCLUIDOS

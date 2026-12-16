@@ -1876,3 +1876,27 @@ select.input option { background: var(--surface-solid); color: var(--ink); }
 .cal-mes { background: var(--surface-solid); border-radius: 16px; }
 .cal-cals { background: var(--surface-solid); border-radius: 16px; }
 .chk-card { border-radius: 16px; }
+
+/* Checklist: cabeçalho com ação e botão "Mostrar concluídos" */
+.chk-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.chk-cab .chk-tit { margin: 0; }
+.chk-ver-feitos {
+  align-self: flex-start; margin: 10px 4px 0; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: transparent; color: var(--muted);
+  font-family: var(--font-body); font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.chk-ver-feitos:hover { color: var(--ink); border-color: rgba(111, 211, 154, 0.5); }
+/* Pendências na página Início: mesmo modelo dos outros cartões */
+.ini-pend .chk-card.chk-card-inicio {
+  display: flex; flex-direction: column; gap: 6px; padding: 24px; border-radius: 20px;
+  background: var(--surface-solid); border: 1px solid var(--line);
+}
+.chk-card-inicio .chk-cab { margin-bottom: 8px; }
+.chk-card-inicio .chk-tit {
+  font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: 0;
+  text-transform: none; color: var(--ink);
+}
+.chk-card-inicio .chk-add { border-radius: 12px; padding: 8px 10px; }
+.chk-card-inicio .chk-txt { font-size: 14px; }
+.chk-card-inicio .chk-sep { margin-top: 12px; }
+@media (max-width: 600px) { .ini-pend .chk-card.chk-card-inicio { padding: 18px; } }
