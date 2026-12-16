@@ -1,9 +1,9 @@
 import { useState, useMemo, useEffect } from "react";
 import {
-  Search, Plus, Pencil, Trash2, X, ExternalLink, RefreshCw, Save, ClipboardList, FileDown,
+  Search, Plus, Pencil, Trash2, X, ExternalLink, RefreshCw, Save, FileDown, LayoutGrid, Rows3,
 } from "lucide-react";
 import { exportarInfografico } from "../proposicaoInfografico.js";
-import { StatCard, ModalFundo } from "./UI.jsx";
+import { ModalFundo } from "./UI.jsx";
 import { Field } from "./UI.jsx";
 import {
   STATUS, STATUS_ORDEM, statusInfo, TIPOS, CASAS, rotuloCasa,
@@ -31,7 +31,11 @@ export default function Proposicoes({ itens = [], inserir, atualizar, excluir })
   const [fAssessor, setFAssessor] = useState("Todos");
   const [edit, setEdit] = useState(null); // registro em edição/criação
   const [visiveis, setVisiveis] = useState(PAGINA);
-  const [visiveisEnc, setVisiveisEnc] = useState(PAGINA); // card das encerradas
+  const [visiveisEnc, setVisiveisEnc] = useState(PAGINA); // aba das encerradas
+  const [aba, setAba] = useState("tramitacao"); // tramitacao | encerradas
+  // Modo de exibição (cartões ou tabela), lembrado neste navegador.
+  const [modo, setModo] = useState(() => { try { return localStorage.getItem("prop.modo") || "cartoes"; } catch { return "cartoes"; } });
+  const mudarModo = (m) => { setModo(m); try { localStorage.setItem("prop.modo", m); } catch { /* sem armazenamento */ } };
 
   const opcoes = useMemo(() => {
     const tipos = new Set(TIPOS), assessores = new Set();
@@ -68,112 +72,164 @@ export default function Proposicoes({ itens = [], inserir, atualizar, excluir })
     return m;
   }, [itens]);
 
+  const filtroAtivo = !!busca.trim() || fTipo !== "Todos" || fCasa !== "Todas" || fStatus !== "Todos" || fAssessor !== "Todos";
+  function limparFiltros() { setBusca(""); setFTipo("Todos"); setFCasa("Todas"); setFStatus("Todos"); setFAssessor("Todos"); }
+  // Quadro de status: clicar filtra (e abre a aba certa); clicar de novo desfaz.
+  function escolherStatus(s) {
+    if (fStatus === s) { setFStatus("Todos"); return; }
+    setFStatus(s);
+    setAba(ENCERRADAS.has(s) ? "encerradas" : "tramitacao");
+  }
+  const lista = aba === "encerradas" ? encerradas : emTramitacao;
+  const mostradasAba = aba === "encerradas" ? mostradasEnc : mostradas;
+  const visAba = aba === "encerradas" ? visiveisEnc : visiveis;
+  const setVisAba = aba === "encerradas" ? setVisiveisEnc : setVisiveis;
+  const vazioAba = aba === "encerradas" ? "Nenhuma proposição arquivada ou concluída no filtro." : "Nenhuma proposição em tramitação para os filtros aplicados.";
+  const excluirConfirmando = (p) => { if (confirm(`Excluir a proposição ${p.proposicao}?`)) excluir(p.id); };
+
   return (
-    <div className="view-pad view-pad-lexor">
-      <div className="dash-header">
-        <div>
+    <div className="view-pad view-pad-lexor prop-pagina">
+      <header className="prop-cab">
+        <div className="prop-cab-txt">
+          <span className="prop-eyebrow">Proposições · interesse orçamentário do Exército</span>
           <h1 className="page-title">Proposições legislativas</h1>
-          <p className="page-sub">
-            Controle das proposições de interesse orçamentário do Exército — {itens.length.toLocaleString("pt-BR")} no total.
-          </p>
+          <p className="page-sub">{itens.length.toLocaleString("pt-BR")} proposições no controle · {porStatus.atencao || 0} em atenção</p>
         </div>
         <button className="btn btn-primary" onClick={() => setEdit({ ...VAZIO })}>
           <Plus size={16} /> Nova proposição
         </button>
-      </div>
+      </header>
 
-      <div className="stat-grid stat-grid-3">
-        <StatCard label="No filtro" value={filtradas.length.toLocaleString("pt-BR")}
-          sub={`de ${itens.length.toLocaleString("pt-BR")} no total`} icon={ClipboardList} />
-        <StatCard label="Atenção" value={porStatus.atencao || 0} sub="acompanhamento prioritário" icon={ClipboardList} />
-        <StatCard label="Em acompanhamento" value={(porStatus.normal || 0) + (porStatus.interesse || 0)} sub="normal + interesse" icon={ClipboardList} />
-      </div>
-
-      {/* Legenda de status */}
-      <div className="prop-legenda">
+      <section className="prop-quadro" aria-label="Proposições por status (clique para filtrar)">
         {STATUS_ORDEM.map((s) => (
-          <span key={s} className="prop-legenda-item" title={STATUS[s].legenda}>
-            <span className="prop-bolinha" style={{ background: STATUS[s].cor }} />
-            {STATUS[s].rotulo}
-          </span>
+          <button key={s} type="button" className={`prop-status-card${fStatus === s ? " ativo" : ""}`}
+            style={{ "--sc": STATUS[s].cor }} aria-pressed={fStatus === s} title={STATUS[s].legenda}
+            onClick={() => escolherStatus(s)}>
+            <span className="prop-status-rot"><span className="prop-bolinha" style={{ background: STATUS[s].cor }} />{STATUS[s].rotulo}</span>
+            <span className="prop-status-n">{(porStatus[s] || 0).toLocaleString("pt-BR")}</span>
+            <span className="prop-status-leg">{STATUS[s].legenda}</span>
+          </button>
         ))}
-      </div>
+      </section>
 
-      <div className="lexor-filtros">
-        <div className="search-box">
+      <section className="prop-filtros" aria-label="Filtros">
+        <div className="search-box prop-busca">
           <Search size={15} className="search-icon" />
-          <input className="input search-input" placeholder="Buscar por nº, ementa, autor, tramitação…"
+          <input className="input search-input" placeholder="Buscar por nº, ementa, autor, tramitação…" aria-label="Buscar proposições"
             value={busca} onChange={(e) => setBusca(e.target.value)} />
         </div>
-        <select className={`input ${fTipo === "Todos" ? "input-marca" : ""}`} value={fTipo} onChange={(e) => setFTipo(e.target.value)}>
+        <select className={`input ${fTipo === "Todos" ? "input-marca" : ""}`} aria-label="Tipo" value={fTipo} onChange={(e) => setFTipo(e.target.value)}>
           <option value="Todos">Tipo</option>
           {opcoes.tipos.map((v) => <option key={v}>{v}</option>)}
         </select>
-        <select className={`input ${fCasa === "Todas" ? "input-marca" : ""}`} value={fCasa} onChange={(e) => setFCasa(e.target.value)}>
+        <select className={`input ${fCasa === "Todas" ? "input-marca" : ""}`} aria-label="Casa" value={fCasa} onChange={(e) => setFCasa(e.target.value)}>
           <option value="Todas">Casa</option>
           {CASAS.map((c) => <option key={c.id} value={c.id}>{c.rotulo}</option>)}
         </select>
-        <select className={`input ${fStatus === "Todos" ? "input-marca" : ""}`} value={fStatus} onChange={(e) => setFStatus(e.target.value)}>
+        <select className={`input ${fStatus === "Todos" ? "input-marca" : ""}`} aria-label="Status" value={fStatus} onChange={(e) => setFStatus(e.target.value)}>
           <option value="Todos">Status</option>
           {STATUS_ORDEM.map((s) => <option key={s} value={s}>{STATUS[s].rotulo}</option>)}
         </select>
-        <select className={`input ${fAssessor === "Todos" ? "input-marca" : ""}`} value={fAssessor} onChange={(e) => setFAssessor(e.target.value)}>
+        <select className={`input ${fAssessor === "Todos" ? "input-marca" : ""}`} aria-label="Assessor" value={fAssessor} onChange={(e) => setFAssessor(e.target.value)}>
           <option value="Todos">Assessor</option>
           {opcoes.assessores.map((v) => <option key={v}>{v}</option>)}
         </select>
-      </div>
+        {filtroAtivo && <button className="prop-limpar" onClick={limparFiltros}><X size={14} /> Limpar filtros</button>}
+      </section>
 
-      <TabelaProposicoes
-        linhas={mostradas}
-        vazioTexto="Nenhuma proposição em tramitação para os filtros aplicados."
-        onEditar={(p) => setEdit(p)}
-        onExcluir={excluir}
-      />
-
-      <div className="prop-mostrar">
-        <span className="page-info">
-          Mostrando {mostradas.length} de {emTramitacao.length.toLocaleString("pt-BR")} em tramitação
-        </span>
-        {visiveis < emTramitacao.length && (
-          <button className="btn btn-ghost btn-sm" onClick={() => setVisiveis((v) => v + PAGINA)}>
-            Mostrar + {Math.min(PAGINA, emTramitacao.length - visiveis)}
-          </button>
-        )}
-      </div>
-
-      {/* Card separado: proposições Arquivadas/Concluídas (fora de tramitação). */}
-      {encerradas.length > 0 && (
-        <section className="panel prop-encerradas">
-          <div className="prop-encerradas-cab">
-            <h2 className="panel-title">Arquivadas e concluídas</h2>
-            <span className="prop-encerradas-n">{encerradas.length.toLocaleString("pt-BR")}</span>
-          </div>
-          <p className="page-sub prop-encerradas-sub">
-            Proposições encerradas (Arquivada ou Concluída), separadas para manter o foco nas que ainda tramitam.
-          </p>
-          <TabelaProposicoes
-            linhas={mostradasEnc}
-            vazioTexto="Nenhuma proposição arquivada ou concluída no filtro."
-            onEditar={(p) => setEdit(p)}
-            onExcluir={excluir}
-          />
-          <div className="prop-mostrar">
-            <span className="page-info">
-              Mostrando {mostradasEnc.length} de {encerradas.length.toLocaleString("pt-BR")}
-            </span>
-            {visiveisEnc < encerradas.length && (
-              <button className="btn btn-ghost btn-sm" onClick={() => setVisiveisEnc((v) => v + PAGINA)}>
-                Mostrar + {Math.min(PAGINA, encerradas.length - visiveisEnc)}
+      <section className="prop-lista">
+        <div className="prop-tabs-barra">
+          <div className="prop-tabs" role="tablist" aria-label="Proposições">
+            {[["tramitacao", "Em tramitação", emTramitacao.length], ["encerradas", "Arquivadas e concluídas", encerradas.length]].map(([id, rot, n]) => (
+              <button key={id} role="tab" aria-selected={aba === id} className={`prop-tab${aba === id ? " ativo" : ""}`} onClick={() => setAba(id)}>
+                {rot} <span className="prop-tab-n">{n.toLocaleString("pt-BR")}</span>
               </button>
-            )}
+            ))}
           </div>
-        </section>
-      )}
+          <div className="prop-modos" role="group" aria-label="Modo de exibição">
+            <button type="button" className={`prop-modo${modo === "cartoes" ? " ativo" : ""}`} aria-pressed={modo === "cartoes"} onClick={() => mudarModo("cartoes")}>
+              <LayoutGrid size={15} /> Cartões
+            </button>
+            <button type="button" className={`prop-modo${modo === "tabela" ? " ativo" : ""}`} aria-pressed={modo === "tabela"} onClick={() => mudarModo("tabela")}>
+              <Rows3 size={15} /> Tabela
+            </button>
+          </div>
+        </div>
+
+        {modo === "tabela" ? (
+          <TabelaProposicoes linhas={mostradasAba} vazioTexto={vazioAba} onEditar={(p) => setEdit(p)} onExcluir={excluir} />
+        ) : (
+          <CartoesProposicoes linhas={mostradasAba} vazioTexto={vazioAba} onEditar={(p) => setEdit(p)} onExcluir={excluirConfirmando} />
+        )}
+
+        <div className="prop-mostrar">
+          <span className="page-info">Mostrando {mostradasAba.length} de {lista.length.toLocaleString("pt-BR")}</span>
+          {visAba < lista.length && (
+            <button className="btn btn-ghost btn-sm" onClick={() => setVisAba((v) => v + PAGINA)}>
+              Mostrar + {Math.min(PAGINA, lista.length - visAba)}
+            </button>
+          )}
+        </div>
+      </section>
 
       {edit && (
         <ModalProposicao registro={edit} onFechar={() => setEdit(null)}
           inserir={inserir} atualizar={atualizar} />
       )}
+    </div>
+  );
+}
+
+// Visão em cartões: lê melhor que a tabela e mostra também impacto e percepção.
+function CartoesProposicoes({ linhas, vazioTexto, onEditar, onExcluir }) {
+  if (!linhas.length) return <p className="prop-vazio">{vazioTexto}</p>;
+  return (
+    <div className="prop-cartoes">
+      {linhas.map((p) => {
+        const si = statusInfo(p.status);
+        return (
+          <article key={p.id} className="prop-cartao" style={{ "--sc": si.cor }}>
+            <div className="prop-cartao-cab">
+              <div className="prop-cartao-id">
+                {p.link
+                  ? <a href={p.link} target="_blank" rel="noreferrer" className="prop-cartao-nr">{p.tipo} {p.proposicao} <ExternalLink size={13} /></a>
+                  : <span className="prop-cartao-nr">{p.tipo} {p.proposicao}</span>}
+                <span className="prop-cartao-casa" title={rotuloCasa(p.casa)}>{rotuloCasa(p.casa)}</span>
+              </div>
+              <span className="prop-chip" style={{ color: si.cor, borderColor: si.cor }}>{si.rotulo}</span>
+            </div>
+            {p.ementa && <p className="prop-cartao-ementa" title={p.ementa}>{p.ementa}</p>}
+            {p.tramitacao && (
+              <div className="prop-cartao-bloco">
+                <span className="prop-cartao-rot">Tramitação</span>
+                <p className="lc lc-3" title={p.tramitacao}>{p.tramitacao}</p>
+              </div>
+            )}
+            {p.impacto && (
+              <div className="prop-cartao-bloco">
+                <span className="prop-cartao-rot">Impacto</span>
+                <p className="lc lc-2" title={p.impacto}>{p.impacto}</p>
+              </div>
+            )}
+            {p.percepcao && (
+              <div className="prop-cartao-bloco">
+                <span className="prop-cartao-rot">Percepção</span>
+                <p className="lc lc-2" title={p.percepcao}>{p.percepcao}</p>
+              </div>
+            )}
+            <dl className="prop-cartao-meta">
+              <div><dt>Autor</dt><dd title={p.autor}>{p.autor || "—"}</dd></div>
+              <div><dt>Relator</dt><dd title={p.relator}>{p.relator || "—"}</dd></div>
+              <div><dt>Assessor</dt><dd>{p.assessor || "—"}</dd></div>
+            </dl>
+            <div className="prop-cartao-acoes">
+              <button className="btn btn-ghost btn-sm" onClick={() => onEditar(p)}><Pencil size={14} /> Editar</button>
+              <button className="btn btn-ghost btn-sm" onClick={() => exportarInfografico(p)} title="Exportar infográfico (PDF)"><FileDown size={14} /> Infográfico</button>
+              <button className="icon-btn prop-excluir" title="Excluir" aria-label={`Excluir ${p.proposicao}`} onClick={() => onExcluir(p)}><Trash2 size={16} /></button>
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
 }
