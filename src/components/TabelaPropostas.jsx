@@ -24,7 +24,7 @@ export default function TabelaPropostas({
   aoExcluir,
   vazio = "Nenhuma proposta encontrada com esses filtros.",
 }) {
-  const colunas = consolidadora ? 11 : 10;
+  const colunas = consolidadora ? 12 : 11;
   // Identidade de SELEÇÃO/linha = uid (a mesma proposta pode aparecer para
   // vários parlamentares, com o mesmo nr). O status e as ações da consolidadora
   // continuam por nr (são do projeto, não da linha).
@@ -43,6 +43,7 @@ export default function TabelaPropostas({
             </th>
             <th className="col-acao">Espelho</th>
             <th>Nº</th>
+            <th>Objeto</th>
             <th>Beneficiário</th>
             <th>Município / UF</th>
             <th>Ação</th>
@@ -76,6 +77,16 @@ export default function TabelaPropostas({
                   {p.consolidada && (
                     <span className="cel-origem">{p.itens.length} propostas</span>
                   )}
+                  {p.consolidada && p.uos?.length > 1 && (
+                    <span className="cel-uo-mista" title={`Reúne propostas de UO diferentes (${p.uos.join(", ")}). Não deveria ter sido juntada: exclua e refaça por UO.`}>
+                      UOs diferentes
+                    </span>
+                  )}
+                </td>
+                <td className="cel-objeto">
+                  {p.objeto
+                    ? <span className="cel-objeto-txt" title={p.objeto}>{p.objeto}</span>
+                    : <span className="muted">sem objeto</span>}
                 </td>
                 <td className="cel-benef">
                   {p.beneficiario || <span className="muted">sem beneficiário</span>}
