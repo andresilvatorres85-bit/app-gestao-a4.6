@@ -11,6 +11,7 @@ import { SECOES } from "./loa/secoes.js";
 const folhas = (pares) => pares.map(([id, rotulo]) => ({ id, rotulo }));
 
 export const CATALOGO = [
+  { id: "inicio", rotulo: "Início" },
   { id: "calendario", rotulo: "CALENDÁRIO", filhos: folhas([
     ["agenda", "Agenda"], ["pendencias", "PENDÊNCIAS"], ["briefing", "ASSUNTOS BRIEFING"],
   ]) },

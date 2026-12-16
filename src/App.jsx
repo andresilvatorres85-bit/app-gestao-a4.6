@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from "react";
-import { Plus, LayoutDashboard, History, Check, X, LogOut, Settings, Gauge, FileText, Landmark, BookOpen, FileSignature, ScrollText, CalendarDays, Library, Compass, PanelLeftClose, PanelLeftOpen, MoreHorizontal } from "lucide-react";
+import { Plus, LayoutDashboard, History, Check, X, LogOut, Settings, Gauge, FileText, Landmark, BookOpen, FileSignature, ScrollText, CalendarDays, Library, Compass, Home, PanelLeftClose, PanelLeftOpen, MoreHorizontal } from "lucide-react";
 import TourVirtual from "./components/TourVirtual.jsx";
 import AtualizarDados from "./components/AtualizarDados.jsx";
 import { AcessoContext, calcularAcesso, temAcesso } from "./acessos.js";
@@ -31,6 +31,8 @@ const Cartilhas = lazy(() => import("./components/Cartilhas.jsx"));
 const Proposicoes = lazy(() => import("./components/Proposicoes.jsx"));
 // A aba Calendário: agenda compartilhada da A4.6 (estilo Google Agenda).
 const Calendario = lazy(() => import("./components/Calendario.jsx"));
+// Página Início: painel de abertura (números do LOA, agenda, pendências, contatos).
+const Inicio = lazy(() => import("./components/Inicio.jsx"));
 // A aba Conhecimento: base de referência (legislação do orçamento etc.).
 const Conhecimento = lazy(() => import("./components/Conhecimento.jsx"));
 
@@ -49,6 +51,7 @@ function mapDbRow(row) {
 
 // Abas principais do aplicativo
 const ABAS = [
+  { id: "inicio", label: "Início", icon: Home },
   { id: "calendario", label: "Calendário", icon: CalendarDays },
   { id: "metricas", label: "Métricas", icon: Gauge },
   { id: "lexor", label: "LEXOR", icon: FileText },
@@ -69,7 +72,7 @@ const NAV = [
 
 export default function App() {
   const [session, setSession] = useState(undefined); // undefined = carregando, null = deslogado
-  const [aba, setAba] = useState("calendario"); // módulo inicial ao abrir o app
+  const [aba, setAba] = useState("inicio"); // módulo inicial ao abrir o app
   const headerRef = useRef(null);
   const subnavRef = useRef(null);
   const [view, setView] = useState("dashboard");
@@ -208,8 +211,14 @@ export default function App() {
     try { localStorage.setItem("gestao.menuRecolhido", novo ? "1" : "0"); } catch { /* sem armazenamento */ }
   };
   // Celular: até 5 botões na barra inferior; com mais módulos, 4 + "Mais".
-  const modPrincipais = abasVis.length <= 5 ? abasVis : abasVis.slice(0, 4);
-  const modMais = abasVis.length <= 5 ? [] : abasVis.slice(4);
+  // Os de uso diário vêm primeiro na barra; o resto fica em "Mais".
+  const PRIORIDADE_CEL = ["inicio", "calendario", "metricas", "loa"];
+  const abasCel = [...abasVis].sort((a, b) => {
+    const ia = PRIORIDADE_CEL.indexOf(a.id), ib = PRIORIDADE_CEL.indexOf(b.id);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  const modPrincipais = abasCel.length <= 5 ? abasCel : abasCel.slice(0, 4);
+  const modMais = abasCel.length <= 5 ? [] : abasCel.slice(4);
 
   return (
     <AcessoContext.Provider value={acesso}>
@@ -271,6 +280,11 @@ export default function App() {
               : "Nenhum módulo está liberado para o seu usuário."}{" "}
               Peça ao administrador para liberar o acesso em CONFIGURAÇÕES › Geral › Acessos.</p>
           </div>
+        ) : aba === "inicio" ? (
+          <Suspense fallback={<div className="loading-state">Carregando…</div>}>
+            <Inicio allRecords={allRecords} calendario={calendario} checklists={checklists}
+              setAba={setAba} setView={setView} />
+          </Suspense>
         ) : aba === "calendario" ? (
           <Suspense fallback={<div className="loading-state">Carregando agenda…</div>}>
             <Calendario eventos={calendario.eventos} calendarios={calendario.calendarios}
