@@ -1604,3 +1604,45 @@
   .loa-app .estr-tutorial, .loa-app .estr-disclaimer, .loa-app .estr-ficha, .loa-app .estr-nota { margin-left: 1rem; margin-right: 1rem; }
   .loa-app .estr-secao-cab { padding-left: 1rem; padding-right: 1rem; }
 }
+
+/* ====================================================================== */
+/* NOVO DESIGN (dez/2026) — o LOA no mesmo tom do restante do aplicativo:   */
+/* superfícies verde-quase-preto lisas, latão na seção e na subaba ativas,  */
+/* cabeçalho liso (sem o brilho verde). As posições das seções (PLOA à      */
+/* esquerda, LEXOR ao centro, Execução à direita) continuam as mesmas, e as */
+/* cores das séries dos gráficos não mudam.                                 */
+/* ====================================================================== */
+.loa-app {
+  --plano: #0A100D;
+  --superficie: #111A15;
+  --superficie-2: #17231C;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --borda: rgba(255, 255, 255, 0.10);
+  --cab-acento: #D9B866;
+}
+.loa-app .cabecalho {
+  background: #0B120E;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+.loa-app .cabecalho::before { display: none; }
+.loa-app .secao {
+  background: #111A15; border-color: rgba(255, 255, 255, 0.12); color: #A7B3AA;
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; letter-spacing: 0.06em;
+}
+.loa-app .secao:hover { background: #17231C; color: #fff; }
+.loa-app .secao.ativa {
+  background: #D9B866; color: #1A1408; border-color: transparent; box-shadow: none;
+}
+.loa-app .aba { background: transparent; color: #8E9C92; border-radius: 10px 10px 0 0; }
+.loa-app .aba:hover { background: rgba(255, 255, 255, 0.04); color: #fff; }
+.loa-app .aba.ativa {
+  background: var(--superficie); color: #F4F7F4;
+  border-bottom-color: #D9B866; box-shadow: none;
+}
+.loa-app .filtros { background: rgba(10, 16, 13, 0.94); }
+.loa-app .btn-exp-destaque { background: #D9B866; border-color: #D9B866; color: #1A1408; }
+.loa-app .btn-exp-destaque svg { color: #1A1408; }
+.loa-app .btn-exp-destaque:hover { background: #E4C67B; border-color: #E4C67B; color: #1A1408; }
+.loa-app .btn-exp svg { color: #D9B866; }
+.loa-app .btn-exp-destaque svg { color: #1A1408; }
