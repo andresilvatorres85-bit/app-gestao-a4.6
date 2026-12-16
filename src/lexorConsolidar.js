@@ -39,7 +39,8 @@ export function proximoNumero(consolidadas) {
   return String(numeros.length ? Math.max(...numeros) + 1 : NUMERO_BASE_CONSOLIDADA);
 }
 
-// Só é possível juntar duas ou mais propostas que compartilhem a ação.
+// Só é possível juntar duas ou mais propostas que compartilhem a ação
+// orçamentária E a UO (unidade orçamentária).
 export function podeJuntar(propostas) {
   if (propostas.length < 2) {
     return { ok: false, erro: "Selecione pelo menos duas propostas para juntar." };
@@ -55,7 +56,16 @@ export function podeJuntar(propostas) {
   if (!acoes[0]) {
     return { ok: false, erro: "As propostas selecionadas não têm código de ação." };
   }
-  if (propostas.some(p => Number(p.nr) >= NUMERO_BASE_CONSOLIDADA)) {
+  const uos = [...new Set(propostas.map(p => String(p.uo || "").trim()))];
+  if (uos.length > 1) {
+    return {
+      ok: false,
+      erro: `As propostas selecionadas são de UO diferentes (${uos.map(u => u || "sem UO").join(", ")}). `
+        + "Só é possível juntar propostas da mesma UO.",
+    };
+  }
+  // (pela marcação, não pelo número: a planilha também tem números 20279xxx)
+  if (propostas.some(p => p.consolidada)) {
     return { ok: false, erro: "Não é possível juntar uma proposta que já é consolidadora." };
   }
   return { ok: true };
@@ -119,6 +129,9 @@ export function montarConsolidada(registro) {
     // os objetos costumam ter "e" no próprio texto; o ponto e vírgula evita
     // que a lista fique ambígua
     objeto: objetos.join("; "),
+    // UOs das propostas reunidas: mais de uma indica consolidadora criada antes
+    // da regra "só a mesma UO" — a tabela a sinaliza para ser desfeita.
+    uos: unicos(itens.map(p => String(p.uo || "").trim())),
     beneficiarios,
     cidades,
     objetos,
