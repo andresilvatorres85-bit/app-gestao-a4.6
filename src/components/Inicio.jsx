@@ -199,25 +199,6 @@ export default function Inicio({ allRecords = [], calendario = {}, checklists = 
           </article>
         )}
 
-        {podePend && (
-          <div className="ini-pend">
-            <ChecklistCard titulo="Pendências" lista="pendencias" className="chk-card-inicio" recolherConcluidos
-              acao={<button type="button" className="ini-link" onClick={() => setAba("calendario")}>Calendário <ArrowRight size={14} /></button>}
-              itens={(checklists.itens || []).filter((i) => i.lista === "pendencias")}
-              adicionar={checklists.adicionar} alternar={checklists.alternar}
-              editar={checklists.editar} remover={checklists.remover} reordenar={checklists.reordenar} />
-          </div>
-        )}
-
-        {podeBrief && (
-          <div className="ini-pend">
-            <ChecklistCard titulo="Assuntos briefing" lista="briefing" className="chk-card-inicio" recolherConcluidos
-              itens={(checklists.itens || []).filter((i) => i.lista === "briefing")}
-              adicionar={checklists.adicionar} alternar={checklists.alternar}
-              editar={checklists.editar} remover={checklists.remover} reordenar={checklists.reordenar} />
-          </div>
-        )}
-
         {podeMet && (
           <article className="ini-card">
             <div className="ini-card-cab">
@@ -237,6 +218,24 @@ export default function Inicio({ allRecords = [], calendario = {}, checklists = 
               ))}
             </div>
           </article>
+        )}
+
+        {podePend && (
+          <div className="ini-pend">
+            <ChecklistCard titulo="Pendências" lista="pendencias" className="chk-card-inicio" recolherConcluidos
+              itens={(checklists.itens || []).filter((i) => i.lista === "pendencias")}
+              adicionar={checklists.adicionar} alternar={checklists.alternar}
+              editar={checklists.editar} remover={checklists.remover} reordenar={checklists.reordenar} />
+          </div>
+        )}
+
+        {podeBrief && (
+          <div className="ini-pend">
+            <ChecklistCard titulo="Assuntos briefing" lista="briefing" className="chk-card-inicio" recolherConcluidos
+              itens={(checklists.itens || []).filter((i) => i.lista === "briefing")}
+              adicionar={checklists.adicionar} alternar={checklists.alternar}
+              editar={checklists.editar} remover={checklists.remover} reordenar={checklists.reordenar} />
+          </div>
         )}
 
       </section>

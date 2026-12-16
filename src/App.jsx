@@ -77,6 +77,9 @@ export default function App() {
   const headerRef = useRef(null);
   const subnavRef = useRef(null);
   const [view, setView] = useState("dashboard");
+  // Clique no Painel (nome, partido ou UF) → Histórico já filtrado.
+  const [histFiltro, setHistFiltro] = useState(null);
+  useEffect(() => { if (view !== "historico") setHistFiltro(null); }, [view]);
   const [tourAberto, setTourAberto] = useState(false);
   // Menu lateral (computador): expandido no Início e recolhido (só ícones) em
   // qualquer outro módulo, para dar espaço ao conteúdo. O botão "Recolher /
@@ -354,6 +357,8 @@ export default function App() {
           <div className="loading-state">Carregando…</div>
         ) : view === "dashboard" ? (
           <Dashboard allRecords={allRecords} novos={novos} objetoEmendas={objetoEmendas.itens}
+            onDetalhar={navVis.some(n => n.id === "historico") ? (f) => { setHistFiltro({ ...f, k: Date.now() }); setView("historico"); } : undefined}
+            onNovo={navVis.some(n => n.id === "novo") ? () => setView("novo") : undefined}
             onEditarObjeto={editarObjeto} onExcluirObjeto={objetoEmendas.excluir} />
         ) : view === "novo" ? (
           <NovoRegistro onSaved={handleSaved} nextProtocolo={nextProtocolo} partidos={partidos} mapaEspectro={mapaEspectro} autorAtual={autorAtual} emailAtual={emailAtual} />
@@ -363,7 +368,7 @@ export default function App() {
             editando={objetoEditando} onEditar={editarObjeto} onCancelarEdicao={() => setObjetoEditando(null)}
             partidos={partidos} autorAtual={autorAtual} emailAtual={emailAtual} />
         ) : (
-          <Historico allRecords={allRecords} onDelete={handleDelete} onEditado={handleEditado}
+          <Historico key={histFiltro?.k || "hist"} filtroInicial={histFiltro} allRecords={allRecords} onDelete={handleDelete} onEditado={handleEditado}
             partidos={partidos} mapaEspectro={mapaEspectro} autorAtual={autorAtual} emailAtual={emailAtual} />
         )}
       </main>
