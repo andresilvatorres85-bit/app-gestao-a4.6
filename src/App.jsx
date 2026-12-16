@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from "react";
-import { Plus, LayoutDashboard, History, Check, X, LogOut, Settings, Gauge, FileText, Landmark, BookOpen, FileSignature, ScrollText, CalendarDays, Library, Compass } from "lucide-react";
+import { Plus, LayoutDashboard, History, Check, X, LogOut, Settings, Gauge, FileText, Landmark, BookOpen, FileSignature, ScrollText, CalendarDays, Library, Compass, PanelLeftClose, PanelLeftOpen, MoreHorizontal } from "lucide-react";
 import TourVirtual from "./components/TourVirtual.jsx";
 import AtualizarDados from "./components/AtualizarDados.jsx";
 import { AcessoContext, calcularAcesso, temAcesso } from "./acessos.js";
@@ -49,14 +49,14 @@ function mapDbRow(row) {
 
 // Abas principais do aplicativo
 const ABAS = [
-  { id: "calendario", label: "CALENDÁRIO", icon: CalendarDays },
-  { id: "metricas", label: "MÉTRICAS", icon: Gauge },
+  { id: "calendario", label: "Calendário", icon: CalendarDays },
+  { id: "metricas", label: "Métricas", icon: Gauge },
   { id: "lexor", label: "LEXOR", icon: FileText },
   { id: "loa", label: "LOA", icon: Landmark },
   { id: "proposicoes", label: "Proposições", icon: ScrollText },
   { id: "cartilhas", label: "Cartilhas", icon: BookOpen },
-  { id: "conhecimento", label: "CONHECIMENTO", icon: Library },
-  { id: "config", label: "CONFIGURAÇÕES", icon: Settings },
+  { id: "conhecimento", label: "Conhecimento", icon: Library },
+  { id: "config", label: "Configurações", icon: Settings },
 ];
 
 // Seções internas da aba MÉTRICAS
@@ -74,6 +74,12 @@ export default function App() {
   const subnavRef = useRef(null);
   const [view, setView] = useState("dashboard");
   const [tourAberto, setTourAberto] = useState(false);
+  // Menu lateral (computador): recolhido só em ícones ou expandido. Sem escolha
+  // salva, recolhe na aba LOA (mais espaço para os dados) e expande nas demais.
+  const [menuRecolhido, setMenuRecolhido] = useState(() => {
+    try { const v = localStorage.getItem("gestao.menuRecolhido"); return v === null ? null : v === "1"; } catch { return null; }
+  });
+  const [maisAberto, setMaisAberto] = useState(false); // celular: painel "Mais"
   const [objetoEditando, setObjetoEditando] = useState(null);
   const [novos, setNovos] = useState([]);
   const [loadedNovos, setLoadedNovos] = useState(false);
@@ -109,7 +115,9 @@ export default function App() {
   useEffect(() => {
     const raiz = document.documentElement;
     const aplicar = () => {
-      raiz.style.setProperty("--topbar-h", `${headerRef.current?.offsetHeight || 94}px`);
+      // No computador o cabeçalho é o menu lateral: nada a reservar no topo.
+      const lateral = window.matchMedia("(min-width: 860px)").matches;
+      raiz.style.setProperty("--topbar-h", lateral ? "0px" : `${headerRef.current?.offsetHeight || 64}px`);
       raiz.style.setProperty("--subnav-h", `${subnavRef.current?.offsetHeight || 0}px`);
     };
     aplicar();
@@ -192,12 +200,23 @@ export default function App() {
   const abaOk = abasVis.some(a => a.id === aba);
   const viewOk = navVis.some(n => n.id === view);
 
+  // Menu lateral recolhido (só ícones): escolha salva, senão recolhe na LOA.
+  const menuRail = menuRecolhido ?? (aba === "loa");
+  const alternarMenu = () => {
+    const novo = !menuRail;
+    setMenuRecolhido(novo);
+    try { localStorage.setItem("gestao.menuRecolhido", novo ? "1" : "0"); } catch { /* sem armazenamento */ }
+  };
+  // Celular: até 5 botões na barra inferior; com mais módulos, 4 + "Mais".
+  const modPrincipais = abasVis.length <= 5 ? abasVis : abasVis.slice(0, 4);
+  const modMais = abasVis.length <= 5 ? [] : abasVis.slice(4);
+
   return (
     <AcessoContext.Provider value={acesso}>
-    <div className="app-shell">
+    <div className={`app-shell${menuRail ? " shell-rail" : ""}`}>
       <div className="app-bg" style={{ backgroundImage: `url(${bgImage})` }} />
 
-      <header className="topbar" ref={headerRef}>
+      <header className={`topbar${menuRail ? " tb-rail" : ""}`} ref={headerRef}>
         <div className="brand">
           <img src={brasao} className="brand-brasao" alt="Brasão da Assessoria Parlamentar do Gabinete do Comandante do Exército" />
           <div className="brand-text">
@@ -208,8 +227,9 @@ export default function App() {
         <div className="topbar-right">
           <nav className="abas" aria-label="Abas principais">
             {abasVis.map(a => (
-              <button key={a.id} data-tour={a.id} className={`aba-btn ${aba === a.id ? "aba-btn-active" : ""}`} onClick={() => setAba(a.id)}>
-                <a.icon size={15} strokeWidth={1.75} /> {a.label}
+              <button key={a.id} data-tour={a.id} className={`aba-btn ${aba === a.id ? "aba-btn-active" : ""}`}
+                onClick={() => setAba(a.id)} title={menuRail ? a.label : undefined} aria-current={aba === a.id ? "page" : undefined}>
+                <a.icon size={18} strokeWidth={1.75} /> <span className="aba-rot">{a.label}</span>
               </button>
             ))}
           </nav>
@@ -220,6 +240,11 @@ export default function App() {
             </button>
             <button className="logout-btn" onClick={() => supabase.auth.signOut()} title="Sair">
               <LogOut size={14} /> <span className="logout-txt">Sair</span>
+            </button>
+            <button className="logout-btn menu-toggle" onClick={alternarMenu}
+              title={menuRail ? "Expandir menu" : "Recolher menu"} aria-label={menuRail ? "Expandir menu" : "Recolher menu"}>
+              {menuRail ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
+              <span className="logout-txt">Recolher menu</span>
             </button>
           </div>
         </div>
@@ -299,15 +324,37 @@ export default function App() {
         )}
       </main>
 
-      {aba === "metricas" && abaOk && (
-        <nav className="bottomnav">
-          {navVis.map(n => (
-            <button key={n.id} className={`bottomnav-btn ${view === n.id ? "bottomnav-btn-active" : ""}`} onClick={() => setView(n.id)}>
-              <n.icon size={19} strokeWidth={1.75} />
-              <span>{n.label}</span>
+      {/* Celular: navegação inferior pelos módulos (os quatro primeiros
+          liberados + "Mais" com os demais). No computador fica o menu lateral. */}
+      {abasVis.length > 0 && (
+        <nav className="modnav" aria-label="Módulos">
+          {modPrincipais.map(a => (
+            <button key={a.id} data-tour={a.id} className={`modnav-btn ${aba === a.id ? "modnav-btn-active" : ""}`}
+              onClick={() => { setAba(a.id); setMaisAberto(false); }} aria-current={aba === a.id ? "page" : undefined}>
+              <a.icon size={20} strokeWidth={1.75} />
+              <span>{a.label}</span>
             </button>
           ))}
+          {modMais.length > 0 && (
+            <button className={`modnav-btn ${modMais.some(a => a.id === aba) || maisAberto ? "modnav-btn-active" : ""}`}
+              onClick={() => setMaisAberto(v => !v)} aria-expanded={maisAberto}>
+              <MoreHorizontal size={20} strokeWidth={1.75} />
+              <span>Mais</span>
+            </button>
+          )}
         </nav>
+      )}
+      {maisAberto && (
+        <div className="mais-fundo" onClick={() => setMaisAberto(false)}>
+          <div className="mais-painel" role="menu" aria-label="Mais módulos" onClick={e => e.stopPropagation()}>
+            {modMais.map(a => (
+              <button key={a.id} role="menuitem" data-tour={a.id} className={`mais-item ${aba === a.id ? "mais-item-active" : ""}`}
+                onClick={() => { setAba(a.id); setMaisAberto(false); }}>
+                <a.icon size={18} strokeWidth={1.75} /> {a.label}
+              </button>
+            ))}
+          </div>
+        </div>
       )}
 
       <TourVirtual pode={(id) => temAcesso(acesso.pode, id)} aberto={tourAberto} onFechar={() => setTourAberto(false)} setAba={setAba} setView={setView} />

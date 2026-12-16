@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,450..650&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,450..650&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 :root {
   --bg-deep: #0C1410;
@@ -51,7 +51,7 @@ body { margin: 0; }
 /* O conteúdo fica acima do plano de fundo. As barras fixas (cabeçalho, seções,
    navegação inferior e avisos) ficam de fora: elas já têm o próprio
    position/z-index e não podem ser sobrescritas por esta regra. */
-.app-shell > *:not(.app-bg):not(.topbar):not(.subnav):not(.bottomnav):not(.toast) {
+.app-shell > *:not(.app-bg):not(.topbar):not(.subnav):not(.bottomnav):not(.modnav):not(.mais-fundo):not(.toast) {
   position: relative; z-index: 1;
 }
 
@@ -1546,3 +1546,161 @@ select.input option { background: var(--surface-solid); color: var(--ink); }
   .conj-fontes-grid { grid-template-columns: 1fr; }
 }
 .conj-datas .icon-btn:hover:not(:disabled), .conj-fonte-abrir:hover { color: var(--brand-hi); }
+
+
+/* ==========================================================================
+   NOVO DESIGN (dez/2026) — estrutura do aplicativo
+   Painel de comando noturno: fundo verde-quase-preto liso, latão como cor da
+   marca (navegação ativa, ações principais) e esmeralda nos dados.
+   Computador (≥ 860 px): o cabeçalho vira um MENU LATERAL fixo, que pode ser
+   recolhido só em ícones (.tb-rail). Celular: barra superior compacta e
+   navegação inferior pelos módulos (.modnav), com "Mais" para os demais.
+   ========================================================================== */
+:root {
+  --bg-deep: #0A100D;
+  --surface: rgba(17, 26, 21, 0.92);
+  --surface-solid: #111A15;
+  --surface-hi: rgba(31, 51, 40, 0.75);
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --muted: #A7B3AA;
+  --latao: #D9B866;
+  --latao-tinta: #1A1408;
+  --esmeralda: #6FD39A;
+  --menu-bg: #0E1612;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --sidebar-w: 0px;
+  --bottomnav-h: 0px;
+}
+.app-shell { background: var(--bg-deep); }
+.app-bg { display: none; }
+.page-title { letter-spacing: -0.02em; }
+
+.brand-title { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.14em; }
+.aba-rot { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Computador: menu lateral ---------- */
+@media (min-width: 860px) {
+  .app-shell { --sidebar-w: 236px; }
+  .app-shell.shell-rail { --sidebar-w: 76px; }
+
+  .topbar {
+    top: 0; bottom: 0; left: 0; right: auto; width: var(--sidebar-w);
+    flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 26px;
+    padding: 22px 14px 16px; padding-top: calc(22px + env(safe-area-inset-top, 0px));
+    background: var(--menu-bg); border-bottom: 0; border-right: 1px solid rgba(255, 255, 255, 0.07);
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+    overflow-y: auto; overflow-x: hidden;
+  }
+  .topbar .brand { padding: 0 6px; gap: 12px; }
+  .topbar .brand-brasao { width: 44px; height: 44px; flex: none; }
+  .topbar .brand-title { font-size: 18px; }
+  .topbar .brand-sub { font-size: 11px; white-space: normal; line-height: 1.35; }
+  .topbar-right { flex: 1; flex-direction: column; align-items: stretch; gap: 20px; min-height: 0; }
+  .topbar .abas { flex-direction: column; gap: 2px; }
+  .topbar .abas::before {
+    content: "MÓDULOS"; font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+    color: #8E9C92; padding: 0 12px 8px;
+  }
+  .topbar .aba-btn {
+    width: 100%; justify-content: flex-start; gap: 12px; padding: 10px 12px; min-height: 42px;
+    border: 0; border-radius: 10px; background: transparent; color: var(--muted);
+    font-size: 14px; font-weight: 500; letter-spacing: 0;
+  }
+  .topbar .aba-btn svg { flex: none; }
+  .topbar .aba-btn:hover { background: rgba(255, 255, 255, 0.045); color: var(--ink); }
+  .topbar .aba-btn-active, .topbar .aba-btn-active:hover {
+    color: #F4F7F4; font-weight: 600;
+    background: linear-gradient(90deg, rgba(217, 184, 102, 0.16), rgba(217, 184, 102, 0.02));
+    box-shadow: inset 2px 0 0 var(--latao);
+  }
+  .topbar .aba-btn-active svg { color: var(--latao); }
+  .topbar .topbar-acoes { margin-top: auto; flex-direction: column; align-items: stretch; gap: 2px; align-self: stretch; }
+  .topbar .topbar-acoes .logout-btn {
+    justify-content: flex-start; gap: 12px; padding: 9px 12px; min-height: 40px;
+    border: 0; border-radius: 10px; font-size: 13.5px; color: var(--muted);
+  }
+  .topbar .topbar-acoes .logout-btn:hover { background: rgba(255, 255, 255, 0.045); color: var(--ink); }
+
+  /* recolhido: só ícones, centralizados; o nome aparece ao passar o mouse */
+  .topbar.tb-rail { padding-left: 12px; padding-right: 12px; }
+  .tb-rail .brand { justify-content: center; padding: 0; }
+  .tb-rail .brand-brasao { width: 40px; height: 40px; }
+  .tb-rail .brand-text, .tb-rail .aba-rot, .tb-rail .logout-txt, .tb-rail .abas::before { display: none; }
+  .tb-rail .aba-btn, .tb-rail .topbar-acoes .logout-btn { justify-content: center; padding: 0; height: 48px; }
+  .tb-rail .aba-btn-active, .tb-rail .aba-btn-active:hover {
+    background: var(--latao); box-shadow: none; color: var(--latao-tinta);
+  }
+  .tb-rail .aba-btn-active svg { color: var(--latao-tinta); }
+
+  /* o conteúdo começa à direita do menu */
+  .main { padding-left: var(--sidebar-w); }
+  .main-loa, .main-cartilhas { padding-left: var(--sidebar-w); }
+  .subnav { left: var(--sidebar-w); padding-left: 28px; }
+  .toast { left: calc(50% + var(--sidebar-w) / 2); }
+  .modnav, .mais-fundo { display: none !important; }
+}
+
+/* ---------- Celular: barra superior compacta + navegação inferior ---------- */
+@media (max-width: 859px) {
+  :root { --bottomnav-h: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  .topbar {
+    flex-direction: row; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 14px; padding-top: calc(10px + env(safe-area-inset-top, 0px));
+    background: rgba(10, 16, 13, 0.94);
+  }
+  .topbar .brand { gap: 10px; }
+  .topbar .brand-brasao { width: 34px; height: 34px; }
+  .topbar .brand-title { font-size: 15px; }
+  .topbar .brand-sub { display: none; }
+  .topbar-right { width: auto; flex-direction: row; align-items: center; margin-left: auto; }
+  .topbar .abas, .menu-toggle { display: none; }
+  .topbar-acoes { align-self: auto; gap: 6px; }
+  .topbar-acoes .logout-btn { min-width: 40px; min-height: 40px; justify-content: center; padding: 0 10px; border-radius: 12px; }
+  .topbar-acoes .logout-txt { display: none; }
+
+  .main { padding-bottom: calc(var(--bottomnav-h) + 16px); }
+  .main-loa, .main-cartilhas { padding-bottom: var(--bottomnav-h); }
+  .cartilhas-wrap { height: calc(100dvh - var(--topbar-h, 64px) - var(--bottomnav-h)); }
+  .toast { bottom: calc(var(--bottomnav-h) + 12px); }
+
+  /* subseções de Métricas: faixa rolável logo abaixo da barra superior */
+  .subnav { display: flex; overflow-x: auto; padding: 8px 12px; gap: 6px; scrollbar-width: none; }
+  .subnav::-webkit-scrollbar { display: none; }
+  .subnav-btn { flex: none; white-space: nowrap; }
+}
+.bottomnav { display: none; }
+
+.modnav {
+  position: fixed; z-index: 50; left: 12px; right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px)); height: 64px;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: center;
+  border-radius: 20px; background: rgba(20, 30, 25, 0.95); border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.modnav-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  min-height: 52px; min-width: 0; padding: 0 2px; border: 0; background: transparent; cursor: pointer;
+  color: #8E9C92; font-family: var(--font-body); font-size: 11px; font-weight: 500;
+}
+.modnav-btn span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.modnav-btn-active { color: var(--latao); font-weight: 600; }
+.mais-fundo { position: fixed; inset: 0; z-index: 49; background: rgba(0, 0, 0, 0.45); }
+.mais-painel {
+  position: absolute; right: 12px; left: 12px; bottom: calc(var(--bottomnav-h) + 4px);
+  display: flex; flex-direction: column; gap: 2px; padding: 8px;
+  border-radius: 18px; background: var(--surface-solid); border: 1px solid var(--line-strong);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+}
+.mais-item {
+  display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 12px;
+  background: transparent; color: var(--ink); font-family: var(--font-body); font-size: 15px; text-align: left; cursor: pointer;
+}
+.mais-item:hover { background: rgba(255, 255, 255, 0.05); }
+.mais-item-active { color: var(--latao); font-weight: 600; }
+
+/* Tour: o cartão se ancora no botão do módulo onde ele estiver */
+.tour-direita .tour-seta { top: calc(var(--tour-seta, 40px) - 7px); left: -8px; border-top: 0; border-bottom: 1px solid var(--brand-hi); }
+.tour-cima .tour-seta { top: auto; bottom: -8px; border-left: 0; border-top: 0; border-right: 1px solid var(--brand-hi); border-bottom: 1px solid var(--brand-hi); }
+.tour-solto .tour-seta { display: none; }

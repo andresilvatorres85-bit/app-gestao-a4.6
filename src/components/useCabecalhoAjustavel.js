@@ -24,7 +24,8 @@ export function useCabecalhoAjustavel(ref, deps = []) {
     let raf = 0;
     const ajustar = () => {
       h.classList.remove(...MODOS);
-      if (window.innerWidth <= 640) return;
+      // celular (barra compacta) e computador (menu lateral) não transbordam
+      if (window.innerWidth <= 640 || window.innerWidth >= 860) return;
       for (const modo of MODOS) {
         if (!transborda(h)) return;
         h.classList.add(modo);
