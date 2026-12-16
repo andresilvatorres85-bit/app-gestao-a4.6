@@ -4,7 +4,7 @@ import { ModalFundo } from "./UI.jsx";
 import { UFS } from "../constants.js";
 
 // Grupos de contatos (ordem de exibição).
-const GRUPOS = [
+export const GRUPOS = [
   { id: "camara", nome: "Câmara dos Deputados" },
   { id: "senado", nome: "Senado" },
   { id: "conorf", nome: "CONORF" },

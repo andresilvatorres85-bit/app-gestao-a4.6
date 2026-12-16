@@ -4,10 +4,10 @@ import { exportarCardDocx } from "../rotinaDoc.js";
 import { exportarGraficoPng } from "../exportUtils.js";
 
 // Card de largura total no topo.
-const ROTINA_DIARIA = { id: "rotina_diaria", titulo: "Rotina Diária", cor: "#C0392B" };
+export const ROTINA_DIARIA = { id: "rotina_diaria", titulo: "Rotina Diária", cor: "#C0392B" };
 
 // Cards (atividades) da rotina do Assessor de Orçamento, com cores próprias.
-const CARDS = [
+export const CARDS = [
   { id: "ppa", titulo: "Plano Plurianual (PPA)", cor: "#3B6FB0" },
   { id: "pldo", titulo: "Projeto de Lei de Diretrizes Orçamentárias (PLDO)", cor: "#3F9D6B" },
   { id: "ploa", titulo: "Projeto de Lei Orçamentária Anual (PLOA)", cor: "#C6543F" },
