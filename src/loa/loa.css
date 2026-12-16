@@ -334,7 +334,7 @@
 
 /* ========================================================= filtros ======== */
 .loa-app .filtros {
-  display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;
+  display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: flex-start;
   padding: 0.6rem 1.1rem; border-bottom: 1px solid var(--hairline);
   background: light-dark(rgba(252, 252, 251, 0.88), rgba(26, 26, 25, 0.88));
   backdrop-filter: saturate(1.6) blur(10px);
@@ -393,6 +393,56 @@
   font: inherit; font-size: 0.75rem; color: var(--acento); padding: 0.4rem 0.35rem;
 }
 .loa-app .limpar-tudo { align-self: center; font-weight: 700; }
+
+/* Seletores de filtro (à esquerda) */
+.loa-app .filtros-lista {
+  flex: 1 1 32rem; min-width: 0;
+  display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;
+}
+/* Bloco "Exportar" (à direita): rótulo + botões do mesmo desenho, separados
+   dos filtros por um fio vertical. O Portfólio (documento completo) em destaque. */
+.loa-app .exportar {
+  flex: 0 0 auto; margin-left: auto;
+  display: flex; align-items: center; gap: 0.55rem;
+  padding-left: 1rem; border-left: 1px solid var(--hairline);
+  min-height: 2rem;
+}
+.loa-app .exportar-rotulo { margin-right: 0; }
+.loa-app .exportar-botoes { display: flex; gap: 0.35rem; }
+.loa-app .btn-exp {
+  appearance: none; cursor: pointer; font: inherit;
+  font-size: 0.76rem; font-weight: 650; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.38rem;
+  padding: 0.44rem 0.8rem; border-radius: 999px; white-space: nowrap;
+  border: 1px solid var(--borda); background: var(--superficie); color: var(--tinta-2);
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.loa-app .btn-exp svg { flex: none; color: var(--acento); }
+.loa-app .btn-exp:hover { border-color: var(--acento); color: var(--tinta); }
+.loa-app .btn-exp:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.loa-app .btn-exp:disabled { opacity: 0.6; cursor: progress; }
+.loa-app .btn-exp-destaque {
+  background: #2f5a43; border-color: #4f8a67; color: #f2f0ea;
+  position: relative; margin-left: 0.85rem;  /* afastado de PPTX/PDF da subaba */
+}
+/* fio vertical entre as exportações da subaba e o Portfólio (documento completo) */
+.loa-app .btn-exp-destaque:not(:first-child)::before {
+  content: ''; position: absolute; left: calc(-0.85rem / 2 - 0.5px - 0.175rem); top: 18%; bottom: 18%;
+  width: 1px; background: var(--hairline);
+}
+.loa-app .btn-exp-destaque svg { color: #a9dcb8; }
+.loa-app .btn-exp-destaque:hover { background: #356649; border-color: #8fcba2; color: #fff; }
+/* Celular / tela estreita: o bloco desce para uma linha própria, de ponta a
+   ponta, e os botões dividem a largura igualmente. */
+@media (max-width: 760px) {
+  .loa-app .exportar {
+    flex: 1 1 100%; margin-left: 0; padding: 0.5rem 0 0;
+    border-left: 0; border-top: 1px solid var(--hairline);
+  }
+  .loa-app .exportar-botoes { flex: 1; }
+  .loa-app .exportar-botoes .btn-exp { flex: 1; padding: 0.55rem 0.5rem; }
+  .loa-app .exportar-botoes .btn-exp-destaque { flex: 1.25; }
+}
 
 /* botão "Exportar PPTX" — fica na barra de filtros, junto do recorte que ele
    exporta, e é sólido para se separar dos seletores */
@@ -1152,7 +1202,7 @@
   .loa-app { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
   /* fora do papel: navegação, controles e os próprios botões de exportação */
-  .loa-app .cabecalho, .loa-app .filtros, .loa-app .rodape, .loa-app .abas, .loa-app .secoes, .loa-app .tema, .loa-app .btn-pptx, .loa-app .btn-png, .loa-app [data-sem-exportar] { display: none !important; }
+  .loa-app .cabecalho, .loa-app .filtros, .loa-app .rodape, .loa-app .abas, .loa-app .secoes, .loa-app .tema, .loa-app .btn-pptx, .loa-app .btn-png, .loa-app .exportar, .loa-app [data-sem-exportar] { display: none !important; }
 
   .loa-app .app { display: block; }
   .loa-app .conteudo { padding: 0; max-width: none; }

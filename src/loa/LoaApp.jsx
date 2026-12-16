@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Presentation, FileText, BookOpen } from 'lucide-react'
 import {
   carregarDados, filtrarRegistros, opcoesDoFiltro, agruparPorEmenda, chaveEmenda,
   resumo, valorPorRP, valorImpositivas, impositivasPorCMilA, topAutores, valorPorPartido,
@@ -871,52 +872,63 @@ export default function LoaApp() {
       </header>
 
       <section className="filtros" aria-label="Filtros">
-        <span className="filtros-rotulo">Filtros</span>
-        {filtrosVisiveis.map((f) => (
-          <MultiSelect
-            key={f.id}
-            rotulo={f.rotulo}
-            opcoes={opcoesDe(f)}
-            selecionados={filtros[f.id]}
-            onChange={(v) => setFiltro(f.id, v)}
-          />
-        ))}
-        {temFiltro && (
-          <button type="button" className="limpar-tudo" onClick={limparFiltros}>
-            Limpar filtros
-          </button>
-        )}
-        {ABAS_COM_BARALHO[aba] && (
-          <button
-            type="button"
-            className="btn-pptx"
-            onClick={ABAS_COM_BARALHO[aba].acao}
-            title={ABAS_COM_BARALHO[aba].dica}
-          >
-            Exportar PPTX
-          </button>
-        )}
-        {secaoId === 'lexor' && dados && (
-          <button
-            type="button"
-            className="btn-pptx btn-portfolio"
-            onClick={baixarPortfolioCompleto}
-            title="Baixar o Portfólio de Emendas (Seções I a IV) em PowerPoint, com os dados do Resultado LEXOR"
-          >
-            Portfólio
-          </button>
-        )}
-        {ABAS_COM_PDF.has(aba) && (
-          <button
-            type="button"
-            className="btn-pdf"
-            onClick={exportarPDF}
-            disabled={gerandoPDF}
-            aria-busy={gerandoPDF}
-            title="Exportar esta subaba em PDF (papel A4, retrato) — baixa direto, sem diálogo de impressão"
-          >
-            {gerandoPDF ? 'Gerando PDF…' : 'Exportar PDF'}
-          </button>
+        <div className="filtros-lista">
+          <span className="filtros-rotulo">Filtros</span>
+          {filtrosVisiveis.map((f) => (
+            <MultiSelect
+              key={f.id}
+              rotulo={f.rotulo}
+              opcoes={opcoesDe(f)}
+              selecionados={filtros[f.id]}
+              onChange={(v) => setFiltro(f.id, v)}
+            />
+          ))}
+          {temFiltro && (
+            <button type="button" className="limpar-tudo" onClick={limparFiltros}>
+              Limpar filtros
+            </button>
+          )}
+        </div>
+        {/* Exportações num bloco só, à direita dos filtros (embaixo, no celular):
+            PPTX e PDF da subaba e, no Resultado LEXOR, o Portfólio completo. */}
+        {(ABAS_COM_BARALHO[aba] || ABAS_COM_PDF.has(aba) || (secaoId === 'lexor' && dados)) && (
+          <div className="exportar" role="group" aria-label="Exportar">
+            <span className="filtros-rotulo exportar-rotulo">Exportar</span>
+            <div className="exportar-botoes">
+              {ABAS_COM_BARALHO[aba] && (
+                <button
+                  type="button"
+                  className="btn-exp"
+                  onClick={ABAS_COM_BARALHO[aba].acao}
+                  title={ABAS_COM_BARALHO[aba].dica}
+                >
+                  <Presentation size={14} strokeWidth={2} aria-hidden /> PPTX
+                </button>
+              )}
+              {ABAS_COM_PDF.has(aba) && (
+                <button
+                  type="button"
+                  className="btn-exp"
+                  onClick={exportarPDF}
+                  disabled={gerandoPDF}
+                  aria-busy={gerandoPDF}
+                  title="Exportar esta subaba em PDF (papel A4, retrato) — baixa direto, sem diálogo de impressão"
+                >
+                  <FileText size={14} strokeWidth={2} aria-hidden /> {gerandoPDF ? 'Gerando…' : 'PDF'}
+                </button>
+              )}
+              {secaoId === 'lexor' && dados && (
+                <button
+                  type="button"
+                  className="btn-exp btn-exp-destaque"
+                  onClick={baixarPortfolioCompleto}
+                  title="Baixar o Portfólio de Emendas (Seções I a IV) em PowerPoint, com os dados do Resultado LEXOR"
+                >
+                  <BookOpen size={14} strokeWidth={2} aria-hidden /> Portfólio
+                </button>
+              )}
+            </div>
+          </div>
         )}
       </section>
 
