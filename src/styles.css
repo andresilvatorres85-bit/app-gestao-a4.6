@@ -2085,3 +2085,33 @@ select.input option { background: var(--surface-solid); color: var(--ink); }
   .cal-cab { grid-template-columns: minmax(0, 1fr); }
   .cal-cab .cal-titulo { white-space: normal; overflow-wrap: anywhere; font-size: 24px; }
 }
+
+/* ==========================================================================
+   Menu lateral: seções do LOA como subitens do módulo
+   ========================================================================== */
+.aba-subs { display: none; }
+@media (min-width: 860px) {
+  .topbar .aba-subs { display: flex; flex-direction: column; gap: 1px; margin: 2px 0 6px 22px; padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, 0.09); }
+  .aba-sub {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 6px 10px;
+    border: 0; border-radius: 8px; background: transparent; cursor: pointer; text-align: left;
+    color: #8E9C92; font-family: var(--font-body); font-size: 13px; font-weight: 500;
+  }
+  .aba-sub svg { flex: none; }
+  .aba-sub:hover { background: rgba(255, 255, 255, 0.045); color: var(--ink); }
+  .aba-sub-active, .aba-sub-active:hover { color: #F4F7F4; font-weight: 600; }
+  .aba-sub-active svg { color: var(--latao); }
+  .aba-sub-rot { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .aba-sub-curto { display: none; }
+  /* recolhido: ícone + rótulo curto, empilhados */
+  .tb-rail .aba-subs { margin: 2px 0 6px; padding: 0; border-left: 0; gap: 2px; }
+  .tb-rail .aba-sub { flex-direction: column; justify-content: center; gap: 2px; min-height: 44px; padding: 4px 0; }
+  .tb-rail .aba-sub-rot { display: none; }
+  .tb-rail .aba-sub-curto { display: block; font-size: 9.5px; font-weight: 600; letter-spacing: 0.02em; }
+  .tb-rail .aba-sub-active { background: rgba(217, 184, 102, 0.14); }
+}
+
+/* ==========================================================================
+   Todos os módulos ocupam a largura disponível da tela
+   ========================================================================== */
+.view-pad, .view-pad-lexor, .inicio, .conj-wrap { max-width: none; }

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef, lazy, Suspense } from "react";
-import { Plus, LayoutDashboard, History, Check, X, LogOut, Settings, Gauge, FileText, Landmark, BookOpen, FileSignature, ScrollText, CalendarDays, Library, Compass, Home, PanelLeftClose, PanelLeftOpen, MoreHorizontal } from "lucide-react";
+import { Plus, LayoutDashboard, History, Check, X, LogOut, Settings, Gauge, FileText, Landmark, BookOpen, FileSignature, ScrollText, CalendarDays, Library, Compass, Home, FileSpreadsheet, ListChecks, TrendingUp, PanelLeftClose, PanelLeftOpen, MoreHorizontal } from "lucide-react";
 import TourVirtual from "./components/TourVirtual.jsx";
 import AtualizarDados from "./components/AtualizarDados.jsx";
 import { AcessoContext, calcularAcesso, temAcesso } from "./acessos.js";
@@ -20,6 +20,7 @@ import Dashboard from "./components/Dashboard.jsx";
 import NovoRegistro from "./components/NovoRegistro.jsx";
 import Historico from "./components/Historico.jsx";
 import { ASSUNTO_RENOMEADO } from "./constants.js";
+import { SECOES as SECOES_LOA } from "./loa/secoes.js";
 import Configuracoes from "./components/Configuracoes.jsx";
 // A aba LEXOR carrega ~1.200 propostas; só é baixada quando o usuário a abre.
 const Lexor = lazy(() => import("./components/Lexor.jsx"));
@@ -83,6 +84,13 @@ export default function App() {
   const [menuForcado, setMenuForcado] = useState(null);
   useEffect(() => { setMenuForcado(null); }, [aba]);
   const [maisAberto, setMaisAberto] = useState(false); // celular: painel "Mais"
+  // Seção do LOA aberta (PLOA, Resultado LEXOR, Execução LOA): o LOA avisa.
+  const [loaSecao, setLoaSecao] = useState(() => (typeof window !== "undefined" && window.__loaSecaoAtual) || null);
+  useEffect(() => {
+    const f = (ev) => setLoaSecao(ev.detail);
+    window.addEventListener("loa:secao", f);
+    return () => window.removeEventListener("loa:secao", f);
+  }, []);
   const [objetoEditando, setObjetoEditando] = useState(null);
   const [novos, setNovos] = useState([]);
   const [loadedNovos, setLoadedNovos] = useState(false);
@@ -204,6 +212,20 @@ export default function App() {
   const viewOk = navVis.some(n => n.id === view);
 
   const menuRail = menuForcado ?? (aba !== "inicio");
+  // Seções do LOA como subitens do módulo no menu lateral (ordem do ciclo).
+  const SUB_LOA = { ploa: ["PLOA", "PLOA", FileSpreadsheet], lexor: ["Resultado LEXOR", "LEXOR", ListChecks], execucao: ["Execução LOA", "Execução", TrendingUp] };
+  const subLoa = ["ploa", "lexor", "execucao"]
+    .map((id) => SECOES_LOA.find((x) => x.id === id))
+    .filter((sec) => sec && temAcesso(acesso.pode, `loa.${sec.id}`));
+  function irSecaoLoa(sec) {
+    if (aba === "loa") { window.dispatchEvent(new CustomEvent("loa:ir-secao", { detail: sec.id })); return; }
+    const u = new URL(window.location.href);
+    const primeira = sec.subabas.find((x) => acesso.pode(`loa.${sec.id}.${x.id}`)) || sec.subabas[0];
+    if (primeira.id !== "dashboard") u.searchParams.set("aba", primeira.id); else u.searchParams.delete("aba");
+    window.history.replaceState(null, "", u);
+    setLoaSecao(sec.id);
+    setAba("loa");
+  }
   const alternarMenu = () => setMenuForcado(!menuRail);
   // Celular: até 5 botões na barra inferior; com mais módulos, 4 + "Mais".
   // Os de uso diário vêm primeiro na barra; o resto fica em "Mais".
@@ -235,7 +257,20 @@ export default function App() {
                 onClick={() => setAba(a.id)} title={menuRail ? a.label : undefined} aria-current={aba === a.id ? "page" : undefined}>
                 <a.icon size={18} strokeWidth={1.75} /> <span className="aba-rot">{a.label}</span>
               </button>
-            ))}
+            )).flatMap((btn, i) => abasVis[i].id !== "loa" || !subLoa.length ? [btn] : [btn,
+              <div key="loa-subs" className="aba-subs" role="group" aria-label="Seções do LOA">
+                {subLoa.map((sec) => {
+                  const [rot, curto, Ic] = SUB_LOA[sec.id];
+                  const ativa = aba === "loa" && loaSecao === sec.id;
+                  return (
+                    <button key={sec.id} className={`aba-sub${ativa ? " aba-sub-active" : ""}`} onClick={() => irSecaoLoa(sec)}
+                      title={rot} aria-current={ativa ? "page" : undefined}>
+                      <Ic size={15} strokeWidth={1.8} /> <span className="aba-sub-rot">{rot}</span>
+                      <span className="aba-sub-curto" aria-hidden="true">{curto}</span>
+                    </button>
+                  );
+                })}
+              </div>])}
           </nav>
           <div className="topbar-acoes">
             {acesso.pode("recursos.atualizar") && <AtualizarDados />}
