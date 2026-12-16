@@ -2115,3 +2115,93 @@ select.input option { background: var(--surface-solid); color: var(--ink); }
    Todos os módulos ocupam a largura disponível da tela
    ========================================================================== */
 .view-pad, .view-pad-lexor, .inicio, .conj-wrap { max-width: none; }
+
+/* ==========================================================================
+   MÉTRICAS — Painel (novo design)
+   ========================================================================== */
+.met-painel { display: flex; flex-direction: column; gap: 20px; }
+.met-painel .panel { margin-bottom: 0; }
+.met-painel .two-col { gap: 20px; }
+@media (min-width: 860px) and (max-width: 1099px) { .met-painel .two-col { grid-template-columns: 1fr; } }
+.met-cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.met-cab-txt { display: flex; flex-direction: column; gap: 6px; }
+.met-cab-txt .page-title, .met-cab-txt .page-sub { margin: 0; }
+.met-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--latao); }
+.met-cab-acoes { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.met-filtros {
+  display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 14px 18px; border-radius: 16px;
+  background: var(--surface-solid); border: 1px solid var(--line);
+}
+.met-filtro { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0; }
+.met-filtro-rot { font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #8E9C92; }
+.met-filtros .year-chip { padding: 6px 12px; font-size: 12.5px; }
+
+.met-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; }
+.met-kpi {
+  display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 20px;
+  background: var(--surface-solid); border: 1px solid var(--line); min-width: 0;
+}
+.met-kpi-rot { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #8E9C92; }
+.met-kpi-val { font-family: var(--font-display); font-size: 40px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.met-kpi-nota { font-size: 13px; color: var(--muted); }
+.met-pos { color: var(--esmeralda); }
+.met-neg { color: #F0A493; }
+.met-kpi-destaque { background: var(--latao); border-color: var(--latao); color: var(--latao-tinta); }
+.met-kpi-destaque .met-kpi-rot, .met-kpi-destaque .met-kpi-nota { color: #4A3A10; }
+.met-dica { margin: 8px 0 0; font-size: 12px; color: #7D8A80; }
+.met-sub { margin: 2px 0 14px; font-size: 13px; color: var(--muted); }
+
+/* mapa por estado (ladrilhos) */
+.met-mapa-corpo { display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: flex-start; }
+.met-uf-grade { display: grid; grid-template-columns: repeat(6, 46px); grid-auto-rows: 40px; gap: 5px; flex: none; }
+.met-uf {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  border-radius: 9px; border: 1px solid rgba(111, 211, 154, 0.25); background: transparent; color: var(--ink);
+  font-family: var(--font-body); cursor: pointer; padding: 0; line-height: 1.1;
+}
+.met-uf b { font-size: 11.5px; font-weight: 700; }
+.met-uf span { font-size: 10px; font-variant-numeric: tabular-nums; opacity: 0.9; }
+.met-uf:hover:not(:disabled) { outline: 2px solid var(--latao); outline-offset: 1px; }
+.met-uf-zero { border-color: rgba(255, 255, 255, 0.08); color: #5E6B62; cursor: default; }
+.met-uf:disabled { cursor: default; }
+.met-mapa-lado { flex: 1 1 200px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.met-uf-top { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.met-uf-top button {
+  width: 100%; display: grid; grid-template-columns: 30px minmax(0, 1fr) 44px; align-items: center; gap: 10px;
+  padding: 6px 8px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); cursor: pointer;
+  font-family: var(--font-body); font-size: 13px; text-align: left;
+}
+.met-uf-top button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.04); }
+.met-uf-top button > span:last-child { text-align: right; font-variant-numeric: tabular-nums; color: #CFD8D1; }
+.met-uf-barra { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.met-uf-barra i { display: block; height: 100%; border-radius: 4px; background: #6FD39A; }
+.met-escala { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 11px; color: #8E9C92; }
+.met-escala i { flex: 0 0 110px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgba(111,211,154,0.18), rgba(111,211,154,1)); }
+
+/* últimos lançamentos */
+.met-lista { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; }
+.met-lista li { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 2px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+.met-lista li:last-child { border-bottom: 0; }
+.met-lista-data { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.met-lista-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.met-lista-txt b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.met-lista-txt span { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.met-origem { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.12); color: var(--muted); white-space: nowrap; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+.met-origem-app { border-color: rgba(111, 211, 154, 0.4); color: var(--esmeralda); }
+
+/* Histórico: filtro vindo do Painel */
+.hist-exato { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+.hist-exato .chip { display: inline-flex; align-items: center; gap: 6px; }
+.hist-exato-n { margin-left: 4px; }
+
+@media (max-width: 600px) {
+  .met-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .met-kpi { padding: 14px; border-radius: 16px; gap: 6px; }
+  .met-kpi-rot { font-size: 10.5px; }
+  .met-kpi-val { font-size: 24px; }
+  .met-kpi-nota { font-size: 11.5px; }
+  .met-uf-grade { grid-template-columns: repeat(6, minmax(0, 46px)); }
+  .met-lista li { grid-template-columns: 78px minmax(0, 1fr); }
+  .met-origem { display: none; }
+}
