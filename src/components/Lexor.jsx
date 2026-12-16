@@ -1,9 +1,8 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import {
   Search, ChevronLeft, ChevronRight, FileText, Printer, ArrowLeft,
-  AlertTriangle, Wallet, ClipboardList, FileDown, UserCheck, Combine, RefreshCw,
+  AlertTriangle, FileDown, Combine, RefreshCw, X,
 } from "lucide-react";
-import { StatCard } from "./UI.jsx";
 import Espelho from "./Espelho.jsx";
 import TabelaPropostas from "./TabelaPropostas.jsx";
 import { supabase } from "../lib/supabaseClient.js";
@@ -11,7 +10,7 @@ import { useAcesso } from "../acessos.js";
 import { PROPOSTAS_LEXOR, ACOES_LEXOR } from "../data/lexor.js";
 import {
   moeda, valorTotal, exercicioDe, situacaoDe, SITUACOES,
-  STATUS_LEXOR_PADRAO, STATUS_DESCONSIDERAR, STATUS_EXPORTADO, chaveStatus, statusDaLinha,
+  STATUS_LEXOR_PADRAO, STATUS_DESCONSIDERAR, STATUS_EXPORTADO, STATUS_LEXOR, chaveStatus, statusDaLinha,
 } from "../lexorUtils.js";
 import {
   podeJuntar, proximoNumero, montarConsolidada, autorSugerido, chaveLinha,
@@ -38,6 +37,7 @@ export default function Lexor() {
   const [pagina, setPagina] = useState(1);
   const [paginaDesc, setPaginaDesc] = useState(1);
   const [paginaExp, setPaginaExp] = useState(1);
+  const [aba, setAba] = useState("afazer"); // afazer | consolidadas | exportadas | desconsideradas
   const [selecionadas, setSelecionadas] = useState(() => new Set());
   const [espelhosDe, setEspelhosDe] = useState(null); // array de propostas em exibição
   const [consolidadas, setConsolidadas] = useState([]);  // registros do Supabase
@@ -292,6 +292,34 @@ export default function Lexor() {
   const prospectadas = useMemo(
     () => filtradas.filter(p => situacaoDe(p) === "prospectada").length, [filtradas]);
 
+  // Andamento no LEXOR: todas as propostas (planilha + consolidadoras), por status.
+  const andamento = useMemo(() => {
+    const cont = Object.fromEntries(STATUS_LEXOR.map(s => [s, 0]));
+    for (const p of [...visiveis, ...todasConsolidadas]) {
+      const s = statusDaLinha(statusLexor, p);
+      cont[s] = (cont[s] || 0) + 1;
+    }
+    const total = Object.values(cont).reduce((a, b) => a + b, 0);
+    const base = total - (cont[STATUS_DESCONSIDERAR] || 0);
+    return { partes: STATUS_LEXOR.map(s => [s, cont[s] || 0]), pctExportado: base ? (cont[STATUS_EXPORTADO] || 0) / base * 100 : 0 };
+  }, [visiveis, todasConsolidadas, statusLexor]);
+
+  // Valor das propostas selecionadas (em qualquer aba).
+  const valorSelecionado = useMemo(() => {
+    if (!selecionadas.size) return 0;
+    const vistas = new Set();
+    let soma = 0;
+    for (const p of [...visiveis, ...todasConsolidadas]) {
+      const k = chaveDe(p);
+      if (selecionadas.has(k) && !vistas.has(k)) { vistas.add(k); soma += valorTotal(p); }
+    }
+    return soma;
+  }, [selecionadas, visiveis, todasConsolidadas]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function limparFiltros() {
+    setBusca(""); setUf("Todas"); setAcao("Todas"); setCmdo("Todos"); setTipo("Todos"); setSituacao("Todas"); setCasa("Todas");
+  }
+
   function exportarPdf() {
     const escopo = [];
     if (uf !== "Todas") escopo.push(`Estado: ${uf}`);
@@ -366,14 +394,40 @@ export default function Lexor() {
   }
 
   // ------------------------------------------------------------------- lista
+  const tabelaComum = {
+    selecionadas, aoAlternar: alternar, aoAbrirEspelho: p => setEspelhosDe([p]),
+    statusLexor, aoMudarStatus: mudarStatus, salvando, erroStatus,
+  };
+  const marcarTodos = (lista) => () => {
+    const todos = lista.every(p => selecionadas.has(chaveDe(p)));
+    setSelecionadas(prev => {
+      const set = new Set(prev);
+      for (const p of lista) todos ? set.delete(chaveDe(p)) : set.add(chaveDe(p));
+      return set;
+    });
+  };
+  const ABAS = [
+    ["afazer", "A fazer", filtradas.length],
+    ["consolidadas", "Consolidadoras", listaConsolidadas.length],
+    ["exportadas", "Exportadas", listaExportadas.length],
+    ["desconsideradas", "Desconsideradas", listaDesconsideradas.length],
+  ];
+  const paginacao = (pg, total, setPg, rotulo) => (
+    <div className="pagination">
+      <button className="icon-btn" disabled={pg <= 1} onClick={() => setPg(p => p - 1)} aria-label="Página anterior"><ChevronLeft size={16} /></button>
+      <span className="page-info">Página {pg} de {total} · {rotulo}</span>
+      <button className="icon-btn" disabled={pg >= total} onClick={() => setPg(p => p + 1)} aria-label="Próxima página"><ChevronRight size={16} /></button>
+    </div>
+  );
+
   return (
-    <div className="view-pad view-pad-lexor">
-      <div className="dash-header">
-        <div>
-          <h1 className="page-title">Espelhos de emenda — LEXOR</h1>
+    <div className="view-pad view-pad-lexor lex-pagina">
+      <header className="lex-cab">
+        <div className="lex-cab-txt">
+          <span className="lex-eyebrow">LEXOR · espelhos de emenda</span>
+          <h1 className="page-title">Propostas de emenda</h1>
           <p className="page-sub">
-            {visiveis.length.toLocaleString("pt-BR")} propostas do Controle_LEXOR.
-            Selecione uma ou várias e gere os espelhos no formato oficial.
+            {visiveis.length.toLocaleString("pt-BR")} propostas do Controle_LEXOR. Selecione uma ou várias e gere os espelhos no formato oficial.
           </p>
         </div>
         {podeAtualizar && <button className="btn btn-ghost" onClick={atualizarDados} disabled={atualiz.estado === "carregando"}
@@ -381,95 +435,93 @@ export default function Lexor() {
           <RefreshCw size={16} className={atualiz.estado === "carregando" ? "girando" : ""} />
           {atualiz.estado === "carregando" ? "Atualizando…" : "Atualizar dados"}
         </button>}
-      </div>
+      </header>
       {atualiz.msg && (
         <div className={`alert ${atualiz.estado === "erro" ? "alert-error" : "alert-ok"} lexor-atualiz-msg`}>{atualiz.msg}</div>
       )}
 
-      <div className="stat-grid stat-grid-3">
-        <StatCard label="Propostas no filtro" value={filtradas.length.toLocaleString("pt-BR")}
-          sub={`de ${visiveis.length.toLocaleString("pt-BR")} no total`} icon={ClipboardList} />
-        <StatCard label="Valor somado" value={`R$ ${moeda(somaFiltrada)}`}
-          sub="GND 3 + GND 4" icon={Wallet} />
-        <StatCard label="Prospectadas" value={prospectadas.toLocaleString("pt-BR")}
-          sub="com parlamentar autor" icon={UserCheck} />
-      </div>
+      <section className="lex-kpis" aria-label="Indicadores">
+        <div className="lex-kpi lex-kpi-destaque">
+          <span className="lex-kpi-rot">Propostas no filtro</span>
+          <span className="lex-kpi-val">{filtradas.length.toLocaleString("pt-BR")}</span>
+          <span className="lex-kpi-nota">a fazer · de {visiveis.length.toLocaleString("pt-BR")} no total</span>
+        </div>
+        <div className="lex-kpi">
+          <span className="lex-kpi-rot">Valor somado</span>
+          <span className="lex-kpi-val lex-kpi-val-moeda">R$ {moeda(somaFiltrada)}</span>
+          <span className="lex-kpi-nota">GND 3 + GND 4 · propostas a fazer no filtro</span>
+        </div>
+        <div className="lex-kpi">
+          <span className="lex-kpi-rot">Prospectadas</span>
+          <span className="lex-kpi-val">{prospectadas.toLocaleString("pt-BR")}</span>
+          <span className="lex-kpi-nota">com parlamentar autor</span>
+        </div>
+        <div className="lex-kpi lex-andamento">
+          <span className="lex-kpi-rot">Andamento no LEXOR</span>
+          <span className="lex-kpi-val">{andamento.pctExportado.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}%<small> exportado</small></span>
+          <div className="lex-barra" role="img" aria-label={andamento.partes.map(([s, n]) => `${s}: ${n}`).join(", ")}>
+            {andamento.partes.map(([s, n]) => n > 0 && (
+              <i key={s} className={`lex-barra-${s.toLowerCase()}`} style={{ flexGrow: n }} title={`${s}: ${n}`} />
+            ))}
+          </div>
+          <span className="lex-legenda">
+            {andamento.partes.map(([s, n]) => (
+              <span key={s}><i className={`lex-barra-${s.toLowerCase()}`} />{s} {n.toLocaleString("pt-BR")}</span>
+            ))}
+          </span>
+        </div>
+      </section>
 
-      <div className="lexor-filtros">
-        <div className="search-box">
+      <section className="lex-filtros" aria-label="Filtros">
+        <div className="search-box lex-busca">
           <Search size={15} className="search-icon" />
           <input className="input search-input" placeholder="Buscar por OM, cidade, objeto, autor ou nº…"
-            value={busca} onChange={e => setBusca(e.target.value)} />
+            value={busca} onChange={e => setBusca(e.target.value)} aria-label="Buscar propostas" />
         </div>
-        <select className={`input ${tipo === "Todos" ? "input-marca" : ""}`}
+        <select className={`input ${tipo === "Todos" ? "input-marca" : ""}`} aria-label="Tipo de emenda"
           value={tipo} onChange={e => setTipo(e.target.value)}>
           <option value="Todos">Tipo de Emenda</option>
           {opcoes.tipos.map(v => <option key={v}>{v}</option>)}
         </select>
-        <select className={`input ${uf === "Todas" ? "input-marca" : ""}`}
+        <select className={`input ${uf === "Todas" ? "input-marca" : ""}`} aria-label="Estado"
           value={uf} onChange={e => setUf(e.target.value)}>
           <option value="Todas">Estados</option>
           {opcoes.ufs.map(v => <option key={v}>{v}</option>)}
         </select>
-        <select className={`input ${acao === "Todas" ? "input-marca" : ""}`}
+        <select className={`input ${acao === "Todas" ? "input-marca" : ""}`} aria-label="Ação orçamentária"
           value={acao} onChange={e => setAcao(e.target.value)}>
           <option value="Todas">Ação Orçamentária</option>
           {opcoes.acoes.map(v => (
             <option key={v} value={v}>{v}{ACOES_LEXOR[v] ? "" : " (sem cadastro)"}</option>
           ))}
         </select>
-        <select className={`input ${cmdo === "Todos" ? "input-marca" : ""}`}
+        <select className={`input ${cmdo === "Todos" ? "input-marca" : ""}`} aria-label="C Mil A"
           value={cmdo} onChange={e => setCmdo(e.target.value)}>
           <option value="Todos">C Mil A</option>
           {opcoes.cmdos.map(v => <option key={v}>{v}</option>)}
         </select>
-        <select className={`input ${casa === "Todas" ? "input-marca" : ""}`}
+        <select className={`input ${casa === "Todas" ? "input-marca" : ""}`} aria-label="Casa"
           value={casa} onChange={e => setCasa(e.target.value)}>
           <option value="Todas">Casa</option>
           <option value="camara">Câmara de Deputados</option>
           <option value="senado">Senado Federal</option>
         </select>
-      </div>
-
-      <div className="lexor-acoes">
-        <div className="lexor-situacoes">
+        <div className="lex-situacoes" role="group" aria-label="Situação">
           {["Todas", "prospectada", "nao_prospectada", "pendencia"].map(chave => (
-            <button key={chave}
-              className={`chip ${situacao === chave ? "chip-active" : ""}`}
+            <button key={chave} aria-pressed={situacao === chave}
+              className={`lex-sit${situacao === chave ? " lex-sit-on" : ""}`}
               onClick={() => setSituacao(chave)}>
               {chave === "pendencia" && <AlertTriangle size={13} />}
               {chave === "Todas" ? "Todas" : SITUACOES[chave].rotulo}
             </button>
           ))}
         </div>
-        <div className="lexor-acoes-dir">
-          <label className="lexor-exercicio">
-            Exercício
-            <input className="input" type="number" min="2020" max="2099" value={exercicio}
-              onChange={e => setExercicio(Number(e.target.value))} />
-          </label>
-          <button className="btn btn-ghost btn-sm" disabled={filtradas.length === 0}
-            onClick={exportarPdf}
-            title="Exporta a tabela filtrada em PDF (paisagem), com o título conforme a situação selecionada">
-            <FileDown size={15} /> Exportar PDF
-          </button>
-          <button className="btn btn-primary btn-sm" disabled={selecionadas.size === 0}
-            onClick={abrirSelecionadas}>
-            <FileText size={15} /> Gerar espelhos
-          </button>
-          <button className="btn btn-ghost btn-sm" disabled={selecionadas.size < 2}
-            onClick={juntarSelecionadas}
-            title="Reúne as propostas selecionadas num único espelho (mesma ação orçamentária)">
-            <Combine size={15} /> Juntar propostas
-          </button>
-          <span className="page-info">{selecionadas.size} selecionada(s)</span>
-        </div>
-      </div>
+        {filtroAtivo && (
+          <button className="lex-limpar" onClick={limparFiltros}><X size={14} /> Limpar filtros</button>
+        )}
+      </section>
 
-      {erroJuntar && (
-        <div className="lexor-aviso-erro">{erroJuntar}</div>
-      )}
-
+      {erroJuntar && <div className="lexor-aviso-erro">{erroJuntar}</div>}
       {erroStatus && (
         <div className="lexor-aviso-erro">
           A coluna LEXOR não pôde ser lida ou gravada. Rode o script
@@ -477,141 +529,91 @@ export default function Lexor() {
         </div>
       )}
 
-      <TabelaPropostas
-        itens={pageItems}
-        selecionadas={selecionadas}
-        aoAlternar={alternar}
-        aoAlternarTodos={alternarPagina}
-        aoAbrirEspelho={p => setEspelhosDe([p])}
-        statusLexor={statusLexor}
-        aoMudarStatus={mudarStatus}
-        salvando={salvando}
-        erroStatus={erroStatus}
-      />
-
-      <div className="pagination">
-        <button className="icon-btn" disabled={pagina <= 1} onClick={() => setPagina(p => p - 1)}><ChevronLeft size={16} /></button>
-        <span className="page-info">Página {pagina} de {totalPaginas} · {filtradas.length.toLocaleString("pt-BR")} propostas</span>
-        <button className="icon-btn" disabled={pagina >= totalPaginas} onClick={() => setPagina(p => p + 1)}><ChevronRight size={16} /></button>
-      </div>
-
-      <h2 className="lexor-subtitulo">
-        Propostas consolidadoras
-        <span className="lexor-subtitulo-sub">
-          {listaConsolidadas.length === 0
-            ? (filtroAtivo ? "nenhuma no filtro" : "nenhuma criada até agora")
-            : `${listaConsolidadas.length} proposta(s)${noFiltro} reunindo várias emendas num só espelho`}
-        </span>
-      </h2>
-
-      <TabelaPropostas
-        consolidadora
-        itens={listaConsolidadas}
-        selecionadas={selecionadas}
-        aoAlternar={alternar}
-        aoAlternarTodos={() => {
-          const todos = listaConsolidadas.every(p => selecionadas.has(chaveDe(p)));
-          setSelecionadas(prev => {
-            const set = new Set(prev);
-            for (const p of listaConsolidadas) todos ? set.delete(chaveDe(p)) : set.add(chaveDe(p));
-            return set;
-          });
-        }}
-        aoAbrirEspelho={p => setEspelhosDe([p])}
-        statusLexor={statusLexor}
-        aoMudarStatus={mudarStatus}
-        salvando={salvando}
-        erroStatus={erroStatus}
-        aoMudarAutor={mudarAutorConsolidada}
-        aoExcluir={excluirConsolidada}
-        vazio={filtroAtivo ? SEM_RESULTADO : "Selecione duas ou mais propostas da mesma ação e use “Juntar propostas”."}
-      />
-
-      <h2 className="lexor-subtitulo">
-        Propostas Exportadas
-        <span className="lexor-subtitulo-sub">
-          {listaExportadas.length === 0
-            ? (filtroAtivo ? "nenhuma no filtro" : "nenhuma proposta exportada")
-            : `${listaExportadas.length} proposta(s)${noFiltro} já exportada(s) para o LEXOR`}
-        </span>
-      </h2>
-
-      <TabelaPropostas
-        consolidadora
-        itens={pageExp}
-        selecionadas={selecionadas}
-        aoAlternar={alternar}
-        aoAlternarTodos={() => {
-          const todos = pageExp.every(p => selecionadas.has(chaveDe(p)));
-          setSelecionadas(prev => {
-            const set = new Set(prev);
-            for (const p of pageExp) todos ? set.delete(chaveDe(p)) : set.add(chaveDe(p));
-            return set;
-          });
-        }}
-        aoAbrirEspelho={p => setEspelhosDe([p])}
-        statusLexor={statusLexor}
-        aoMudarStatus={mudarStatus}
-        salvando={salvando}
-        erroStatus={erroStatus}
-        aoMudarAutor={mudarAutorConsolidada}
-        aoExcluir={excluirConsolidada}
-        vazio={filtroAtivo ? SEM_RESULTADO : "Marque uma proposta como “Exportado” na coluna LEXOR para movê-la para cá."}
-      />
-
-      {listaExportadas.length > PAGE_SIZE && (
-        <div className="pagination">
-          <button className="icon-btn" disabled={paginaExp <= 1}
-            onClick={() => setPaginaExp(p => p - 1)}><ChevronLeft size={16} /></button>
-          <span className="page-info">
-            Página {paginaExp} de {totalPaginasExp} · {listaExportadas.length} exportadas
-          </span>
-          <button className="icon-btn" disabled={paginaExp >= totalPaginasExp}
-            onClick={() => setPaginaExp(p => p + 1)}><ChevronRight size={16} /></button>
+      <section className="lex-tabelas">
+        <div className="lex-tabs-barra">
+          <div className="lex-tabs" role="tablist" aria-label="Propostas por etapa">
+            {ABAS.map(([id, rot, n]) => (
+              <button key={id} role="tab" aria-selected={aba === id} className={`lex-tab${aba === id ? " lex-tab-on" : ""}`}
+                onClick={() => setAba(id)}>
+                {rot} <span className="lex-tab-n">{n.toLocaleString("pt-BR")}</span>
+              </button>
+            ))}
+          </div>
+          <div className="lex-ferramentas">
+            <label className="lexor-exercicio">
+              Exercício
+              <input className="input" type="number" min="2020" max="2099" value={exercicio}
+                onChange={e => setExercicio(Number(e.target.value))} />
+            </label>
+            <button className="btn btn-ghost btn-sm" disabled={filtradas.length === 0} onClick={exportarPdf}
+              title="Exporta a tabela “A fazer” filtrada em PDF (paisagem), com o título conforme a situação selecionada">
+              <FileDown size={15} /> Exportar PDF
+            </button>
+          </div>
         </div>
-      )}
 
-      <h2 className="lexor-subtitulo">
-        Propostas desconsideradas
-        <span className="lexor-subtitulo-sub">
-          {listaDesconsideradas.length === 0
-            ? (filtroAtivo ? "nenhuma no filtro" : "nenhuma proposta marcada")
-            : `${listaDesconsideradas.length} proposta(s)${noFiltro} fora do lançamento no LEXOR`}
-        </span>
-      </h2>
+        {aba === "afazer" && (
+          <>
+            <TabelaPropostas {...tabelaComum} itens={pageItems} aoAlternarTodos={alternarPagina} />
+            {paginacao(pagina, totalPaginas, setPagina, `${filtradas.length.toLocaleString("pt-BR")} propostas`)}
+          </>
+        )}
+        {aba === "consolidadas" && (
+          <>
+            <p className="lex-tab-desc">
+              {listaConsolidadas.length === 0
+                ? (filtroAtivo ? "Nenhuma no filtro." : "Nenhuma criada até agora.")
+                : `${listaConsolidadas.length} proposta(s)${noFiltro} reunindo várias emendas num só espelho.`}
+            </p>
+            <TabelaPropostas {...tabelaComum} consolidadora itens={listaConsolidadas}
+              aoAlternarTodos={marcarTodos(listaConsolidadas)}
+              aoMudarAutor={mudarAutorConsolidada} aoExcluir={excluirConsolidada}
+              vazio={filtroAtivo ? SEM_RESULTADO : "Selecione duas ou mais propostas da mesma ação e use “Juntar propostas”."} />
+          </>
+        )}
+        {aba === "exportadas" && (
+          <>
+            <p className="lex-tab-desc">
+              {listaExportadas.length === 0
+                ? (filtroAtivo ? "Nenhuma no filtro." : "Nenhuma proposta exportada.")
+                : `${listaExportadas.length} proposta(s)${noFiltro} já exportada(s) para o LEXOR.`}
+            </p>
+            <TabelaPropostas {...tabelaComum} consolidadora itens={pageExp}
+              aoAlternarTodos={marcarTodos(pageExp)}
+              aoMudarAutor={mudarAutorConsolidada} aoExcluir={excluirConsolidada}
+              vazio={filtroAtivo ? SEM_RESULTADO : "Marque uma proposta como “Exportado” na coluna LEXOR para movê-la para cá."} />
+            {listaExportadas.length > PAGE_SIZE && paginacao(paginaExp, totalPaginasExp, setPaginaExp, `${listaExportadas.length} exportadas`)}
+          </>
+        )}
+        {aba === "desconsideradas" && (
+          <>
+            <p className="lex-tab-desc">
+              {listaDesconsideradas.length === 0
+                ? (filtroAtivo ? "Nenhuma no filtro." : "Nenhuma proposta marcada.")
+                : `${listaDesconsideradas.length} proposta(s)${noFiltro} fora do lançamento no LEXOR.`}
+            </p>
+            <TabelaPropostas {...tabelaComum} consolidadora itens={pageDesc}
+              aoAlternarTodos={marcarTodos(pageDesc)}
+              aoMudarAutor={mudarAutorConsolidada} aoExcluir={excluirConsolidada}
+              vazio={filtroAtivo ? SEM_RESULTADO : "Marque uma proposta como “Desconsiderar” na coluna LEXOR para movê-la para cá."} />
+            {listaDesconsideradas.length > PAGE_SIZE && paginacao(paginaDesc, totalPaginasDesc, setPaginaDesc, `${listaDesconsideradas.length} desconsideradas`)}
+          </>
+        )}
+      </section>
 
-      <TabelaPropostas
-        consolidadora
-        itens={pageDesc}
-        selecionadas={selecionadas}
-        aoAlternar={alternar}
-        aoAlternarTodos={() => {
-          const todos = pageDesc.every(p => selecionadas.has(chaveDe(p)));
-          setSelecionadas(prev => {
-            const set = new Set(prev);
-            for (const p of pageDesc) todos ? set.delete(chaveDe(p)) : set.add(chaveDe(p));
-            return set;
-          });
-        }}
-        aoAbrirEspelho={p => setEspelhosDe([p])}
-        statusLexor={statusLexor}
-        aoMudarStatus={mudarStatus}
-        salvando={salvando}
-        erroStatus={erroStatus}
-        aoMudarAutor={mudarAutorConsolidada}
-        aoExcluir={excluirConsolidada}
-        vazio={filtroAtivo ? SEM_RESULTADO : "Marque uma proposta como “Desconsiderar” na coluna LEXOR para movê-la para cá."}
-      />
-
-      {listaDesconsideradas.length > PAGE_SIZE && (
-        <div className="pagination">
-          <button className="icon-btn" disabled={paginaDesc <= 1}
-            onClick={() => setPaginaDesc(p => p - 1)}><ChevronLeft size={16} /></button>
-          <span className="page-info">
-            Página {paginaDesc} de {totalPaginasDesc} · {listaDesconsideradas.length} desconsideradas
-          </span>
-          <button className="icon-btn" disabled={paginaDesc >= totalPaginasDesc}
-            onClick={() => setPaginaDesc(p => p + 1)}><ChevronRight size={16} /></button>
+      {/* Barra de seleção: aparece ao marcar propostas, em qualquer aba. */}
+      {selecionadas.size > 0 && (
+        <div className="lex-selecao" role="region" aria-label="Propostas selecionadas">
+          <span className="lex-selecao-n"><b>{selecionadas.size}</b> selecionada{selecionadas.size > 1 ? "s" : ""}</span>
+          <span className="lex-selecao-valor">R$ {moeda(valorSelecionado)}</span>
+          <div className="lex-selecao-acoes">
+            <button className="btn btn-primary btn-sm" onClick={abrirSelecionadas}><FileText size={15} /> Gerar espelhos</button>
+            <button className="btn btn-ghost btn-sm" disabled={selecionadas.size < 2} onClick={juntarSelecionadas}
+              title="Reúne as propostas selecionadas num único espelho (mesma ação orçamentária)">
+              <Combine size={15} /> Juntar propostas
+            </button>
+            <button className="btn btn-ghost btn-sm" onClick={() => setSelecionadas(new Set())}><X size={15} /> Limpar</button>
+          </div>
         </div>
       )}
     </div>
