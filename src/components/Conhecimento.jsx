@@ -1,13 +1,13 @@
 import { useState, useMemo } from "react";
-import { ExternalLink, Plus, Pencil, Trash2, X, Save } from "lucide-react";
+import { ExternalLink, Plus, Pencil, Trash2, X, Save, Search, ArrowRight, Scale, ListChecks, Repeat, Contact, Newspaper } from "lucide-react";
 import { ModalFundo } from "./UI.jsx";
 import { useLegislacao } from "./useLegislacao.js";
 import { useRecebimento } from "./useRecebimento.js";
 import { useContatos } from "./useContatos.js";
 import { useRotina } from "./useRotina.js";
 import Recebimento from "./Recebimento.jsx";
-import Contatos from "./Contatos.jsx";
-import RotinaAsseOrc from "./RotinaAsseOrc.jsx";
+import Contatos, { GRUPOS } from "./Contatos.jsx";
+import RotinaAsseOrc, { CARDS, ROTINA_DIARIA } from "./RotinaAsseOrc.jsx";
 import Conjuntura from "./Conjuntura.jsx";
 import { useConjuntura } from "./useConjuntura.js";
 import { useAcesso } from "../acessos.js";
@@ -18,10 +18,37 @@ const PALETA_SECOES = ["#3B6FB0", "#3F9D6B", "#C6543F", "#7A5AC2", "#C79A3A", "#
 // Seções padrão de legislação (opções da lista suspensa ao criar/editar).
 const SECOES_PADRAO = ["Legislação principal", "Legislação de emendas", "Execução orçamentária", "Legislação complementar"];
 
-// Módulo CONHECIMENTO: abas "Legislação", "Recebimento Função", "Rotina Asse
-// Orç", "Contatos" e "Conjuntura".
+// Áreas do módulo: rótulo, descrição, ícone e o que a contagem do cartão conta.
+const AREAS = [
+  { id: "legislacao", rotulo: "Legislação", desc: "Normas do orçamento, com link para o texto oficial", Icone: Scale, unid: ["norma", "normas"] },
+  { id: "recebimento", rotulo: "Recebimento Função", desc: "Check list das atividades ao assumir a função", Icone: ListChecks, unid: ["atividade", "atividades"] },
+  { id: "rotina", rotulo: "Rotina Asse Orç", desc: "Rotina diária e o passo a passo de cada processo", Icone: Repeat, unid: ["item", "itens"] },
+  { id: "contatos", rotulo: "Contatos", desc: "Agenda de contatos por órgão", Icone: Contact, unid: ["contato", "contatos"] },
+  { id: "conjuntura", rotulo: "Conjuntura", desc: "Relatórios diários de conjuntura", Icone: Newspaper, unid: ["relatório", "relatórios"] },
+];
+const normal = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// todos os textos de um valor (objetos/listas do relatório de conjuntura e dos contatos)
+function textos(v, out = []) {
+  if (v == null) return out;
+  if (typeof v === "string" || typeof v === "number") out.push(String(v));
+  else if (Array.isArray(v)) v.forEach((x) => textos(x, out));
+  else if (typeof v === "object") Object.values(v).forEach((x) => textos(x, out));
+  return out;
+}
+// trecho do texto em volta do termo encontrado
+function trecho(texto, termo) {
+  const t = String(texto || "").replace(/\s+/g, " ").trim();
+  const i = normal(t).indexOf(termo);
+  if (i < 0) return t.slice(0, 140);
+  const ini = Math.max(0, i - 50);
+  return `${ini > 0 ? "…" : ""}${t.slice(ini, i + termo.length + 90)}${i + termo.length + 90 < t.length ? "…" : ""}`;
+}
+
+// Módulo CONHECIMENTO: cabeçalho, painel de áreas (com contagens), busca em
+// todas as áreas e o conteúdo da área aberta.
 export default function Conhecimento({ session }) {
   const [aba, setAba] = useState("legislacao");
+  const [busca, setBusca] = useState("");
   const legislacao = useLegislacao(session);
   const recebimento = useRecebimento(session);
   const contatos = useContatos(session);
@@ -29,28 +56,134 @@ export default function Conhecimento({ session }) {
   const conjuntura = useConjuntura(session);
 
   const { pode } = useAcesso();
-  const ABAS = [
-    ["legislacao", "Legislação"],
-    ["recebimento", "Recebimento Função"],
-    ["rotina", "Rotina Asse Orç"],
-    ["contatos", "Contatos"],
-    ["conjuntura", "Conjuntura"],
-  ].filter(([id]) => pode(`conhecimento.${id}`));
+  const areas = AREAS.filter((a) => pode(`conhecimento.${a.id}`));
   // Aba atual retirada do usuário → primeira liberada.
-  const atual = ABAS.some(([id]) => id === aba) ? aba : ABAS[0]?.[0];
+  const atual = areas.some((a) => a.id === aba) ? aba : areas[0]?.id;
+  const area = areas.find((a) => a.id === atual);
+
+  const contagem = {
+    legislacao: legislacao.itens?.length || 0,
+    recebimento: recebimento.itens?.length || 0,
+    rotina: rotina.itens?.length || 0,
+    contatos: contatos.itens?.length || 0,
+    conjuntura: conjuntura.relatorios?.length || 0,
+  };
+
+  // Busca em todas as áreas liberadas.
+  const termo = normal(busca.trim());
+  const resultados = useMemo(() => {
+    if (termo.length < 2) return null;
+    const ok = (id) => areas.some((a) => a.id === id);
+    const r = [];
+    if (ok("legislacao")) for (const it of legislacao.itens || []) {
+      const alvo = `${it.nome} ${it.descricao} ${it.secao}`;
+      if (normal(alvo).includes(termo)) r.push({ area: "legislacao", chave: it.id, titulo: it.nome, sub: it.secao, texto: trecho(it.descricao || it.nome, termo), url: it.url });
+    }
+    if (ok("recebimento")) for (const it of recebimento.itens || []) {
+      if (normal(it.texto).includes(termo)) r.push({ area: "recebimento", chave: it.id, titulo: trecho(it.texto, termo), sub: it.parentId ? "subatividade" : "atividade" });
+    }
+    if (ok("rotina")) for (const it of rotina.itens || []) {
+      if (normal(it.texto).includes(termo)) r.push({ area: "rotina", chave: it.id, titulo: trecho(it.texto, termo), sub: [ROTINA_DIARIA, ...CARDS].find((c) => c.id === it.card)?.titulo || it.card });
+    }
+    if (ok("contatos")) for (const it of contatos.itens || []) {
+      const t = textos(it.dados).join(" · ");
+      if (normal(t).includes(termo)) {
+        const d = it.dados || {};
+        r.push({ area: "contatos", chave: it.id, titulo: d.nomeGuerra || d.nome || "Contato", sub: GRUPOS.find((g) => g.id === it.grupo)?.nome || it.grupo, texto: trecho(t, termo) });
+      }
+    }
+    if (ok("conjuntura")) for (const rel of conjuntura.relatorios || []) {
+      const t = textos(rel.conteudo).join(" ");
+      if (normal(t).includes(termo)) r.push({ area: "conjuntura", chave: rel.id || rel.data, titulo: `Relatório de ${String(rel.data || "").split("-").reverse().join("/")}`, texto: trecho(t, termo) });
+    }
+    return r;
+  }, [termo, legislacao.itens, recebimento.itens, rotina.itens, contatos.itens, conjuntura.relatorios]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="view-pad conhec-wrap">
-      <div className="conhec-subnav">
-        {ABAS.map(([id, rot]) => (
-          <button key={id} className={`chip ${atual === id ? "chip-active" : ""}`} onClick={() => setAba(id)}>{rot}</button>
-        ))}
-      </div>
-      {atual === "legislacao" && <Legislacao leg={legislacao} />}
-      {atual === "recebimento" && <Recebimento rec={recebimento} />}
-      {atual === "rotina" && <RotinaAsseOrc rotina={rotina} />}
-      {atual === "contatos" && <Contatos contatos={contatos} />}
-      {atual === "conjuntura" && <Conjuntura conjuntura={conjuntura} />}
+    <div className="view-pad conhec-wrap conh-pagina">
+      <header className="conh-cab">
+        <div className="conh-cab-txt">
+          <span className="conh-eyebrow">Conhecimento · base de referência da Subassessoria</span>
+          <h1 className="page-title">{resultados ? "Busca no Conhecimento" : area?.rotulo || "Conhecimento"}</h1>
+          <p className="page-sub">{resultados ? `${resultados.length} resultado${resultados.length === 1 ? "" : "s"} para “${busca.trim()}”` : area?.desc}</p>
+        </div>
+        <label className="conh-busca">
+          <Search size={16} aria-hidden="true" />
+          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar em todo o Conhecimento"
+            aria-label="Buscar em todo o Conhecimento" onKeyDown={(e) => { if (e.key === "Escape") setBusca(""); }} />
+          {busca && <button type="button" aria-label="Limpar busca" onClick={() => setBusca("")}><X size={14} /></button>}
+        </label>
+      </header>
+
+      <nav className="conh-areas" aria-label="Áreas do Conhecimento">
+        {areas.map(({ id, rotulo, desc, Icone, unid }) => {
+          const n = contagem[id];
+          return (
+            <button key={id} type="button" className={`conh-area${atual === id && !resultados ? " ativo" : ""}`}
+              aria-current={atual === id && !resultados ? "page" : undefined}
+              onClick={() => { setAba(id); setBusca(""); }}>
+              <span className="conh-area-ic"><Icone size={18} strokeWidth={1.8} /></span>
+              <span className="conh-area-txt">
+                <b>{rotulo}</b>
+                <span>{desc}</span>
+              </span>
+              <span className="conh-area-n">{n.toLocaleString("pt-BR")} {n === 1 ? unid[0] : unid[1]}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {resultados ? (
+        <ResultadosBusca resultados={resultados} areas={areas} abrir={(id) => { setAba(id); setBusca(""); }} />
+      ) : (
+        <>
+          {atual === "legislacao" && <Legislacao leg={legislacao} />}
+          {atual === "recebimento" && <Recebimento rec={recebimento} />}
+          {atual === "rotina" && <RotinaAsseOrc rotina={rotina} />}
+          {atual === "contatos" && <Contatos contatos={contatos} />}
+          {atual === "conjuntura" && <Conjuntura conjuntura={conjuntura} />}
+        </>
+      )}
+    </div>
+  );
+}
+
+// Resultados da busca, agrupados por área.
+function ResultadosBusca({ resultados, areas, abrir }) {
+  if (!resultados.length) return <p className="conh-vazio">Nada encontrado nas áreas do Conhecimento.</p>;
+  return (
+    <div className="conh-resultados">
+      {areas.filter((a) => resultados.some((r) => r.area === a.id)).map(({ id, rotulo, Icone }) => {
+        const doGrupo = resultados.filter((r) => r.area === id);
+        return (
+          <section key={id} className="conh-res-grupo">
+            <div className="conh-res-cab">
+              <h2><Icone size={16} strokeWidth={1.8} /> {rotulo} <span>{doGrupo.length}</span></h2>
+              <button type="button" className="conh-link" onClick={() => abrir(id)}>Abrir {rotulo} <ArrowRight size={14} /></button>
+            </div>
+            <ul>
+              {doGrupo.slice(0, 30).map((r) => (
+                <li key={r.chave}>
+                  {r.url ? (
+                    <a className="conh-res-item" href={r.url} target="_blank" rel="noopener noreferrer">
+                      <b>{r.titulo} <ExternalLink size={12} /></b>
+                      {r.sub && <span className="conh-res-sub">{r.sub}</span>}
+                      {r.texto && <span className="conh-res-txt">{r.texto}</span>}
+                    </a>
+                  ) : (
+                    <button type="button" className="conh-res-item" onClick={() => abrir(id)}>
+                      <b>{r.titulo}</b>
+                      {r.sub && <span className="conh-res-sub">{r.sub}</span>}
+                      {r.texto && <span className="conh-res-txt">{r.texto}</span>}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {doGrupo.length > 30 && <p className="conh-res-mais">+ {doGrupo.length - 30} na área {rotulo}</p>}
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -58,6 +191,7 @@ export default function Conhecimento({ session }) {
 function Legislacao({ leg }) {
   const { itens = [], carregado, erro, inserir, atualizar, excluir } = leg || {};
   const [modal, setModal] = useState(null); // {id?, secao, nome, url, descricao}
+  const [secaoSel, setSecaoSel] = useState(null); // filtro por seção (null = todas)
 
   // Agrupa por seção, preservando a ordem (menor pos primeiro). Cada seção
   // recebe uma cor da paleta (para o título e a borda dos cards).
@@ -95,7 +229,23 @@ function Legislacao({ leg }) {
         <div className="loading-state">Carregando legislação…</div>
       ) : grupos.length === 0 ? (
         <p className="leg-vazio">Nenhuma legislação cadastrada. Use “Nova legislação” para incluir.</p>
-      ) : grupos.map((sec) => (
+      ) : (
+        <>
+        {grupos.length > 1 && (
+          <div className="leg-secoes" role="group" aria-label="Filtrar por seção">
+            <button type="button" className={`leg-sec-chip${!secaoSel ? " ativo" : ""}`} onClick={() => setSecaoSel(null)}>
+              Todas <span>{itens.length}</span>
+            </button>
+            {grupos.map((g) => (
+              <button key={g.titulo} type="button" style={{ "--leg-cor": g.cor }}
+                className={`leg-sec-chip${secaoSel === g.titulo ? " ativo" : ""}`}
+                onClick={() => setSecaoSel(secaoSel === g.titulo ? null : g.titulo)}>
+                <i aria-hidden="true" /> {g.titulo || "Sem seção"} <span>{g.lista.length}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {grupos.filter((g) => !secaoSel || g.titulo === secaoSel).map((sec) => (
         <section key={sec.titulo} className="leg-grupo" style={{ "--leg-cor": sec.cor, "--leg-cor-bg": sec.cor + "14" }}>
           <h2 className="leg-grupo-tit">{sec.titulo}</h2>
           <ul className="leg-lista">
@@ -121,7 +271,9 @@ function Legislacao({ leg }) {
             ))}
           </ul>
         </section>
-      ))}
+        ))}
+        </>
+      )}
 
       {modal && (
         <ModalLegislacao estado={modal} secoes={secoes}
