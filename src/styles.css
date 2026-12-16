@@ -1801,3 +1801,78 @@ select.input option { background: var(--surface-solid); color: var(--ink); }
   .ini-rp { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
   .ini-grande-val { font-size: 38px; }
 }
+
+/* ==========================================================================
+   NOVO DESIGN — etapa 3: acabamento dos módulos
+   Mesmo vocabulário da página Início em todos os módulos: cartões com cantos
+   de 16–20 px sobre a superfície lisa, ação principal em latão com texto
+   escuro, escolhas ativas em verde-escuro (ou latão no modo principal),
+   subnavegação sublinhada em latão, títulos e números em Space Grotesk.
+   ========================================================================== */
+
+/* títulos de página */
+.page-title { font-size: 30px; letter-spacing: -0.02em; margin-bottom: 6px; }
+.page-sub { font-size: 14px; }
+.view-pad { max-width: 1200px; }
+@media (min-width: 860px) { .view-pad { padding: 36px 40px 8px; } }
+
+/* cartões e painéis: superfície lisa, sem vidro */
+.stat-card, .panel, .table-wrap, .cfg-secao, .chk-card, .cal-cals {
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.stat-card { background: var(--surface-solid); border-radius: 18px; padding: 20px 22px; }
+.stat-value { font-size: 36px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.panel { background: var(--surface-solid); border-radius: 20px; padding: 22px 24px; }
+.panel-title { font-size: 18px; }
+.table-wrap { background: var(--surface-solid); border-radius: 16px; }
+.tbl th { color: #8E9C92; letter-spacing: 0.08em; }
+.tbl tbody tr:hover td { background: rgba(255, 255, 255, 0.035); }
+
+/* ação principal: latão com texto escuro */
+.btn { border-radius: 12px; }
+.btn-primary { background: var(--latao); color: var(--latao-tinta); }
+.btn-primary:hover { background: #E4C67B; }
+.btn-primary:disabled { opacity: 0.6; }
+.btn-ghost { border-radius: 12px; }
+.toast-ok { background: #1F3328; color: var(--ink); border: 1px solid rgba(111, 211, 154, 0.35); }
+
+/* campos */
+.input { border-radius: 10px; background: #0F1813; border-color: rgba(255, 255, 255, 0.12); }
+.input:focus { outline: 2px solid rgba(217, 184, 102, 0.55); outline-offset: 1px; border-color: var(--latao); }
+
+/* modo principal (Lançar: Senador, Deputado…, OM): latão */
+.tipo-btn { border-radius: 12px; background: var(--surface-solid); border-color: var(--line-strong); padding: 10px 16px; }
+.tipo-btn:hover { border-color: rgba(217, 184, 102, 0.5); }
+.tipo-btn-active, .tipo-btn-active:hover { background: var(--latao); border-color: var(--latao); color: var(--latao-tinta); font-weight: 600; }
+
+/* escolhas e filtros ativos: verde-escuro com contorno esmeralda */
+.chip, .year-chip { background: transparent; border-color: rgba(255, 255, 255, 0.14); }
+.chip:hover, .year-chip:hover { border-color: rgba(111, 211, 154, 0.5); color: var(--ink); }
+.chip-active, .year-chip-active, .ajuste-chip-on, .aj-drop-item-on {
+  background: #1F3328; border-color: rgba(111, 211, 154, 0.45); color: var(--ink);
+}
+.year-chip { font-family: var(--font-body); }
+
+/* subnavegação (Métricas, Conhecimento): abas sublinhadas em latão */
+.subnav { gap: 22px; padding-top: 0; padding-bottom: 0; background: rgba(10, 16, 13, 0.94); border-bottom-color: rgba(255, 255, 255, 0.08); }
+.subnav-btn {
+  padding: 14px 0 12px; border: 0; border-radius: 0; background: transparent;
+  border-bottom: 2px solid transparent; color: #8E9C92; font-size: 14px;
+}
+.subnav-btn:hover { background: transparent; color: var(--ink); }
+.subnav-btn-active, .subnav-btn-active:hover {
+  background: transparent; border-color: transparent; border-bottom-color: var(--latao); color: #F4F7F4; font-weight: 600;
+}
+.subnav-btn-active svg { color: var(--latao); }
+.conhec-subnav { gap: 22px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 22px; }
+.conhec-subnav .chip {
+  padding: 0 0 12px; border: 0; border-radius: 0; background: transparent; margin-bottom: -1px;
+  border-bottom: 2px solid transparent; color: #8E9C92; font-size: 14px;
+}
+.conhec-subnav .chip:hover { color: var(--ink); }
+.conhec-subnav .chip-active { background: transparent; border-bottom-color: var(--latao); color: #F4F7F4; font-weight: 600; }
+
+/* Calendário: grade e cartões no mesmo tom */
+.cal-mes { background: var(--surface-solid); border-radius: 16px; }
+.cal-cals { background: var(--surface-solid); border-radius: 16px; }
+.chk-card { border-radius: 16px; }
