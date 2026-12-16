@@ -35,6 +35,7 @@ import {
 } from './ploa.js'
 import { useUrlState } from './useUrlState.js'
 import { SECOES } from './secoes.js'
+const TITULO_SECAO = { lexor: 'Resultado LEXOR', ploa: 'PLOA', execucao: 'Execução LOA' }
 import { useAcesso } from '../acessos.js'
 import {
   exportarPPTX, exportarPPTXHistorico, exportarSlidePPTX,
@@ -143,6 +144,22 @@ export default function LoaApp() {
     if (!abaPermitida && primeiraPermitida) irParaAba(primeiraPermitida)
   }, [abaPermitida, primeiraPermitida, irParaAba])
   const secao = secoesVis.find((s) => s.id === secaoId) ?? { rotulo: '', subabas: [] }
+
+  // Ponte com o menu lateral do app (computador): as seções viraram subitens
+  // do módulo LOA. O LOA avisa qual seção está aberta (para o menu marcá-la) e
+  // atende aos cliques nos subitens. No celular os botões de seção continuam.
+  useEffect(() => {
+    window.__loaSecaoAtual = secaoId
+    window.dispatchEvent(new CustomEvent('loa:secao', { detail: secaoId }))
+  }, [secaoId])
+  useEffect(() => {
+    const ir = (ev) => {
+      const s = secoesVis.find((x) => x.id === ev.detail)
+      if (s?.subabas[0]) irParaAba(s.subabas[0].id)
+    }
+    window.addEventListener('loa:ir-secao', ir)
+    return () => window.removeEventListener('loa:ir-secao', ir)
+  }, [secoesVis, irParaAba])
 
   // ------------------------------------------------------------ base PLOA ---
   // Base independente da das emendas: outro arquivo, outro escopo (o órgão
@@ -851,6 +868,12 @@ export default function LoaApp() {
             </button>
           ))}
         </nav>
+
+        {/* Título da seção (computador): a troca de seção fica no menu lateral. */}
+        <div className="secao-titulo">
+          <span className="secao-titulo-sobre">LOA</span>
+          <h1>{TITULO_SECAO[secaoId] || secao.rotulo}</h1>
+        </div>
 
         {/* Nível 2: as subabas da seção ativa. */}
         <nav className="abas" role="tablist" aria-label={`Subseções de ${secao.rotulo}`}>

@@ -4,7 +4,6 @@ import {
   Search, Download, Copy,
 } from "lucide-react";
 import { ModalFundo } from "./UI.jsx";
-import ChecklistCard from "./ChecklistCard.jsx";
 import { expandirEventos as expandir, baixarICS } from "./agenda.js";
 import { useAcesso } from "../acessos.js";
 
@@ -146,10 +145,24 @@ export default function Calendario({
   const resultados = useMemo(() => {
     if (termo.length < 2) return null;
     const ini = startOfDay(new Date()).getTime() - 365 * DIA_MS;
-    return expandir(filtrados, ini, ini + 730 * DIA_MS)
-      .filter((e) => normal(`${e.titulo} ${e.local} ${e.descricao}`).includes(termo))
-      .sort((a, b) => a.inicio - b.inicio)
-      .slice(0, 300);
+    const achados = expandir(filtrados, ini, ini + 730 * DIA_MS)
+      .filter((e) => normal(`${e.titulo} ${e.local} ${e.descricao}`).includes(termo));
+    // Evento que se repete: só UMA ocorrência — a próxima a partir de agora
+    // (se todas já passaram, a mais recente). Os demais entram todos.
+    const agoraMs = Date.now();
+    const porSerie = new Map();
+    const unicos = [];
+    for (const e of achados) {
+      const base = e._base || e;
+      if ((base.recorrencia || "nao") === "nao") { unicos.push(e); continue; }
+      const atual = porSerie.get(base.id);
+      const melhor = !atual ? e
+        : (e.fim ?? e.inicio) >= agoraMs
+          ? ((atual.fim ?? atual.inicio) >= agoraMs && atual.inicio <= e.inicio ? atual : e)
+          : ((atual.fim ?? atual.inicio) >= agoraMs || atual.inicio >= e.inicio ? atual : e);
+      porSerie.set(base.id, melhor);
+    }
+    return [...unicos, ...porSerie.values()].sort((a, b) => a.inicio - b.inicio).slice(0, 300);
   }, [filtrados, termo]);
 
   // Próximo compromisso (nas próximas 24 h), para o aviso do cabeçalho.
@@ -318,7 +331,8 @@ export default function Calendario({
         </div>
       )}
 
-      <div className={`cal-corpo${verAgenda ? "" : " cal-corpo-sem-agenda"}`}>
+      {/* Pendências e Assuntos Briefing ficam na página Início. */}
+      <div className="cal-corpo">
         <div className="cal-lateral">
           {verAgenda && <MiniCalendario cursor={cursor} hoje={hoje} eventos={filtrados}
             onEscolher={(d) => { setCursor(startOfDay(d)); setBusca(""); }} />}
@@ -328,15 +342,6 @@ export default function Calendario({
             onRenomear={renomearAgenda} onExcluir={excluirAgenda} onCriar={criarAgenda}
             onReordenar={reordenarAgendas} />}
 
-          {pode("calendario.pendencias") && <ChecklistCard titulo="PENDÊNCIAS" lista="pendencias" tom="vermelho"
-            itens={(checklists.itens || []).filter((i) => i.lista === "pendencias")}
-            adicionar={checklists.adicionar} alternar={checklists.alternar}
-            editar={checklists.editar} remover={checklists.remover} reordenar={checklists.reordenar} />}
-
-          {pode("calendario.briefing") && <ChecklistCard titulo="ASSUNTOS BRIEFING" lista="briefing" tom="azul"
-            itens={(checklists.itens || []).filter((i) => i.lista === "briefing")}
-            adicionar={checklists.adicionar} alternar={checklists.alternar}
-            editar={checklists.editar} remover={checklists.remover} reordenar={checklists.reordenar} />}
         </div>
 
         {verAgenda && <div className="cal-principal">

@@ -3,13 +3,13 @@ import { ArrowRight } from "lucide-react";
 import ChecklistCard from "./ChecklistCard.jsx";
 import { expandirEventos } from "./agenda.js";
 import { useAcesso, temAcesso } from "../acessos.js";
-import { carregarDados, filtrarRegistros, resumo, valorImpositivas, fmtMilhoes, fmtInt } from "../loa/dados.js";
+import { carregarDados, filtrarRegistros, resumo, fmtMilhoes, fmtInt } from "../loa/dados.js";
 import { filtrarPLOA, somaPL, somaAutografo, autografoIndisponivel, fmtBi } from "../loa/ploa.js";
 import { filtrarExecucao, somaTotais, porRP } from "../loa/execucao.js";
 
 // Página INÍCIO: o painel de abertura do aplicativo. Reúne, numa tela, os
-// números do exercício (LOA), a agenda do dia, as pendências, os contatos
-// parlamentares (Métricas) e as emendas impositivas. Cada cartão leva ao módulo
+// números do exercício (LOA), a agenda do dia, as pendências, os assuntos do
+// briefing e os contatos parlamentares (Métricas). Cada cartão leva ao módulo
 // de origem e só aparece para quem tem acesso a ele.
 
 // dados.json do LOA: uma busca por sessão, compartilhada entre as visitas.
@@ -37,6 +37,7 @@ export default function Inicio({ allRecords = [], calendario = {}, checklists = 
   const podeLoa = temAcesso(acesso.pode, "loa");
   const podeAgenda = acesso.pode("calendario.agenda");
   const podePend = acesso.pode("calendario.pendencias");
+  const podeBrief = acesso.pode("calendario.briefing");
   const podeMet = temAcesso(acesso.pode, "metricas");
 
   const [dados, setDados] = useState(null);
@@ -63,17 +64,12 @@ export default function Inicio({ allRecords = [], calendario = {}, checklists = 
     const ploa = filtrarPLOA(dados.ploa?.registros || [], f);
     const exec = filtrarExecucao(dados.execucao?.registros || [], f);
     const em = filtrarRegistros(dados.registros || [], f);
-    const imp = valorImpositivas(em);
-    const totalImp = imp.reduce((s, x) => s + x.valor, 0);
-    const dep = imp.find((x) => x.chave === "rp6-dep")?.valor || 0;
-    const sen = imp.find((x) => x.chave === "rp6-sen")?.valor || 0;
     return {
       pl: ploa.length ? somaPL(ploa) : null,
       aut: ploa.length && !autografoIndisponivel(dados.ploa?.fasesVazias || {}, [anoSel]) ? somaAutografo(ploa) : null,
       exec: exec.length ? somaTotais(exec) : null,
       rps: exec.length ? porRP(exec).filter((r) => r.valor > 0).sort((a, b) => b.valor - a.valor) : [],
       em: em.length ? resumo(em) : null,
-      imp: { total: totalImp, dep, sen, outros: Math.max(totalImp - dep - sen, 0) },
     };
   }, [dados, anoSel]);
 
@@ -213,6 +209,15 @@ export default function Inicio({ allRecords = [], calendario = {}, checklists = 
           </div>
         )}
 
+        {podeBrief && (
+          <div className="ini-pend">
+            <ChecklistCard titulo="Assuntos briefing" lista="briefing" className="chk-card-inicio" recolherConcluidos
+              itens={(checklists.itens || []).filter((i) => i.lista === "briefing")}
+              adicionar={checklists.adicionar} alternar={checklists.alternar}
+              editar={checklists.editar} remover={checklists.remover} reordenar={checklists.reordenar} />
+          </div>
+        )}
+
         {podeMet && (
           <article className="ini-card">
             <div className="ini-card-cab">
@@ -234,32 +239,6 @@ export default function Inicio({ allRecords = [], calendario = {}, checklists = 
           </article>
         )}
 
-        {podeLoa && loa?.em && (
-          <article className="ini-card ini-card-latao">
-            <span className="ini-kpi-rot ini-latao">Emendas impositivas · PLOA {anoSel}</span>
-            <span className="ini-grande-val">{loa.imp.total ? fmtMilhoes(loa.imp.total) : "—"}</span>
-            <span className="ini-card-sub">
-              RP6 + RP7{loa.em.valorTotal ? ` · ${pct(loa.imp.total / loa.em.valorTotal * 100)} do total solicitado ao Exército` : ""}
-            </span>
-            {loa.imp.total > 0 && (
-              <>
-                <div className="ini-pilha" aria-hidden="true">
-                  <div style={{ width: `${loa.imp.dep / loa.imp.total * 100}%`, background: "#6FD39A" }} />
-                  <div style={{ width: `${loa.imp.sen / loa.imp.total * 100}%`, background: "#4FA3D9" }} />
-                  <div style={{ flex: 1, background: "#D9B866" }} />
-                </div>
-                <div className="ini-legenda">
-                  <span><i style={{ background: "#6FD39A" }} />Dep. Federal {pct(loa.imp.dep / loa.imp.total * 100)}</span>
-                  <span><i style={{ background: "#4FA3D9" }} />Senador {pct(loa.imp.sen / loa.imp.total * 100)}</span>
-                  <span><i style={{ background: "#D9B866" }} />Bancadas e outros {pct(loa.imp.outros / loa.imp.total * 100)}</span>
-                </div>
-              </>
-            )}
-            <button type="button" className="ini-link ini-link-fim" onClick={() => irLoa(setAba, "dashboard")}>
-              Abrir Resultado LEXOR <ArrowRight size={14} />
-            </button>
-          </article>
-        )}
       </section>
     </div>
   );

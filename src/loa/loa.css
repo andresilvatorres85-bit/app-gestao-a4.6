@@ -1646,3 +1646,19 @@
 .loa-app .btn-exp-destaque:hover { background: #E4C67B; border-color: #E4C67B; color: #1A1408; }
 .loa-app .btn-exp svg { color: #D9B866; }
 .loa-app .btn-exp-destaque svg { color: #1A1408; }
+
+/* Seções no menu lateral (computador): o cabeçalho mostra o título da seção
+   e as subabas alinhadas à esquerda; os botões de seção ficam só no celular. */
+.loa-app .secao-titulo { display: none; }
+@media (min-width: 860px) {
+  .loa-app .secoes { display: none; }
+  .loa-app .secao-titulo { display: flex; flex-direction: column; gap: 4px; padding: 0.4rem 0.3rem 0; }
+  .loa-app .secao-titulo-sobre { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; color: #D9B866; }
+  .loa-app .secao-titulo h1 {
+    margin: 0; font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; font-size: 30px;
+    font-weight: 600; letter-spacing: -0.02em; color: #F4F7F4;
+  }
+  .loa-app .cabecalho .abas { justify-content: flex-start !important; margin-top: 0.9rem; }
+}
+/* largura toda */
+.loa-app .cabecalho-topo, .loa-app .abas, .loa-app .secoes, .loa-app .conteudo { max-width: none; }
