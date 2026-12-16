@@ -77,11 +77,11 @@ export default function App() {
   const subnavRef = useRef(null);
   const [view, setView] = useState("dashboard");
   const [tourAberto, setTourAberto] = useState(false);
-  // Menu lateral (computador): recolhido só em ícones ou expandido. Sem escolha
-  // salva, recolhe na aba LOA (mais espaço para os dados) e expande nas demais.
-  const [menuRecolhido, setMenuRecolhido] = useState(() => {
-    try { const v = localStorage.getItem("gestao.menuRecolhido"); return v === null ? null : v === "1"; } catch { return null; }
-  });
+  // Menu lateral (computador): expandido no Início e recolhido (só ícones) em
+  // qualquer outro módulo, para dar espaço ao conteúdo. O botão "Recolher /
+  // Expandir menu" vale enquanto se está no módulo; ao trocar, volta à regra.
+  const [menuForcado, setMenuForcado] = useState(null);
+  useEffect(() => { setMenuForcado(null); }, [aba]);
   const [maisAberto, setMaisAberto] = useState(false); // celular: painel "Mais"
   const [objetoEditando, setObjetoEditando] = useState(null);
   const [novos, setNovos] = useState([]);
@@ -203,13 +203,8 @@ export default function App() {
   const abaOk = abasVis.some(a => a.id === aba);
   const viewOk = navVis.some(n => n.id === view);
 
-  // Menu lateral recolhido (só ícones): escolha salva, senão recolhe na LOA.
-  const menuRail = menuRecolhido ?? (aba === "loa");
-  const alternarMenu = () => {
-    const novo = !menuRail;
-    setMenuRecolhido(novo);
-    try { localStorage.setItem("gestao.menuRecolhido", novo ? "1" : "0"); } catch { /* sem armazenamento */ }
-  };
+  const menuRail = menuForcado ?? (aba !== "inicio");
+  const alternarMenu = () => setMenuForcado(!menuRail);
   // Celular: até 5 botões na barra inferior; com mais módulos, 4 + "Mais".
   // Os de uso diário vêm primeiro na barra; o resto fica em "Mais".
   const PRIORIDADE_CEL = ["inicio", "calendario", "metricas", "loa"];

@@ -205,7 +205,8 @@ export default function Inicio({ allRecords = [], calendario = {}, checklists = 
 
         {podePend && (
           <div className="ini-pend">
-            <ChecklistCard titulo="PENDÊNCIAS" lista="pendencias" tom="vermelho"
+            <ChecklistCard titulo="Pendências" lista="pendencias" className="chk-card-inicio" recolherConcluidos
+              acao={<button type="button" className="ini-link" onClick={() => setAba("calendario")}>Calendário <ArrowRight size={14} /></button>}
               itens={(checklists.itens || []).filter((i) => i.lista === "pendencias")}
               adicionar={checklists.adicionar} alternar={checklists.alternar}
               editar={checklists.editar} remover={checklists.remover} reordenar={checklists.reordenar} />
