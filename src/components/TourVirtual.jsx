@@ -122,21 +122,42 @@ export default function TourVirtual({ aberto, onFechar, setAba, setView, pode = 
   const [pos, setPos] = useState(null); // { top, left, seta }
   const seletor = `[data-tour="${etapa.aba || "tour"}"]`;
 
-  // Ancora o cartão logo abaixo do botão do módulo no cabeçalho, com a seta
-  // apontando para ele; mantém-se dentro da largura da tela.
+  // O botão do módulo que está À VISTA: o do menu lateral (computador) ou o da
+  // barra inferior / painel "Mais" (celular) — os outros ficam ocultos.
+  const botaoVisivel = useCallback(() => [...document.querySelectorAll(seletor)]
+    .find((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.height > 0; }) || null, [seletor]);
+
+  // Ancora o cartão no botão do módulo, com a seta apontando para ele:
+  // ao lado (menu lateral), acima (barra inferior do celular) ou abaixo.
   const posicionar = useCallback(() => {
-    const btn = document.querySelector(seletor);
+    const btn = botaoVisivel();
     const card = cardRef.current;
-    if (!btn || !card) return;
-    const r = btn.getBoundingClientRect();
-    const w = card.offsetWidth;
+    if (!card) return;
     const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    const w = card.offsetWidth;
+    if (!btn) { setPos({ top: 16, left: Math.max((vw - w) / 2, 12), seta: 0, lado: "solto", maxH: vh - 32 }); return; }
+    const r = btn.getBoundingClientRect();
+    if (r.right < vw * 0.4 && r.height < vh / 3 && vw >= 860) {
+      // menu lateral: à direita do botão, seta à esquerda
+      const top = Math.min(Math.max(r.top - 18, 12), Math.max(vh - 420, 12));
+      setPos({ top, left: r.right + 16, seta: r.top + r.height / 2 - top, lado: "direita", maxH: vh - top - 16 });
+      return;
+    }
     const centro = r.left + r.width / 2;
     const left = Math.min(Math.max(centro - w / 2, 12), vw - w - 12);
+    const seta = Math.min(Math.max(centro - left, 20), w - 20);
+    if (r.top > vh / 2) {
+      // barra inferior: acima do botão, seta embaixo
+      const topo = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topbar-h")) || 0;
+      const maxH = Math.max(r.top - 14 - 16 - topo, 220);
+      const h = Math.min(card.offsetHeight, maxH);
+      setPos({ top: r.top - 14 - h, left, seta, lado: "cima", maxH });
+      return;
+    }
     const top = r.bottom + 14;
-    const folga = vw <= 640 ? 96 : 16; // no celular, acima da barra inferior
-    setPos({ top, left, seta: Math.min(Math.max(centro - left, 20), w - 20), maxH: window.innerHeight - top - folga });
-  }, [seletor]);
+    setPos({ top, left, seta, lado: "baixo", maxH: vh - top - 16 });
+  }, [botaoVisivel]);
 
   useLayoutEffect(() => {
     if (!aberto) return;
@@ -158,7 +179,7 @@ export default function TourVirtual({ aberto, onFechar, setAba, setView, pode = 
     if (!aberto) return;
     if (etapa.aba) setAba(etapa.aba);
     if (etapa.view && pode(`${etapa.aba}.${etapa.view}`)) setView(etapa.view);
-    const btn = document.querySelector(seletor);
+    const btn = botaoVisivel();
     // atributo (e não classe): o React reescreve className ao trocar de módulo.
     btn?.setAttribute("data-tour-destaque", "");
     return () => btn?.removeAttribute("data-tour-destaque");
@@ -180,7 +201,7 @@ export default function TourVirtual({ aberto, onFechar, setAba, setView, pode = 
   // Portal no <body>: fora do .app-shell, cujas regras de posicionamento dos
   // filhos diretos anulariam o position: fixed do cartão.
   return createPortal(
-    <div ref={cardRef} key={i} className="tour-card" role="dialog" aria-label="Tour virtual"
+    <div ref={cardRef} key={i} className={`tour-card tour-${pos?.lado || "baixo"}`} role="dialog" aria-label="Tour virtual"
       style={pos
         ? { top: pos.top, left: pos.left, "--tour-seta": `${pos.seta}px` }
         : { visibility: "hidden" }}>
