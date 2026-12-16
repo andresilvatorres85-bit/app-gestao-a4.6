@@ -1704,3 +1704,100 @@ select.input option { background: var(--surface-solid); color: var(--ink); }
 .tour-direita .tour-seta { top: calc(var(--tour-seta, 40px) - 7px); left: -8px; border-top: 0; border-bottom: 1px solid var(--brand-hi); }
 .tour-cima .tour-seta { top: auto; bottom: -8px; border-left: 0; border-top: 0; border-right: 1px solid var(--brand-hi); border-bottom: 1px solid var(--brand-hi); }
 .tour-solto .tour-seta { display: none; }
+
+/* ==========================================================================
+   NOVO DESIGN — página INÍCIO (painel de abertura)
+   ========================================================================== */
+.inicio { max-width: 1320px; margin: 0 auto; padding: 28px 20px 24px; display: flex; flex-direction: column; gap: 24px; }
+@media (min-width: 860px) { .inicio { padding: 36px 40px 28px; } }
+.ini-cab { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.ini-cab-txt { display: flex; flex-direction: column; gap: 6px; }
+.ini-data { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--latao); }
+.ini-titulo { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 34px; letter-spacing: -0.02em; }
+.ini-anos { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-solid); border: 1px solid var(--line); }
+.ini-ano { height: 36px; padding: 0 14px; border-radius: 9px; border: 0; background: transparent; color: var(--muted);
+  font-family: var(--font-body); font-size: 13px; font-weight: 500; cursor: pointer; }
+.ini-ano:hover { color: var(--ink); }
+.ini-ano-on { background: #1F3328; color: var(--ink); font-weight: 600; }
+
+.ini-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; }
+.ini-kpi {
+  display: flex; flex-direction: column; gap: 12px; padding: 22px; min-height: 150px; box-sizing: border-box;
+  border-radius: 20px; border: 1px solid var(--line); background: var(--surface-solid); color: var(--ink);
+  text-align: left; font-family: var(--font-body); cursor: pointer; transition: border-color .15s, transform .15s;
+}
+.ini-kpi:hover { border-color: rgba(217, 184, 102, 0.5); transform: translateY(-2px); }
+.ini-kpi:focus-visible { outline: 2px solid var(--latao); outline-offset: 2px; }
+.ini-kpi-rot { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: #8E9C92; }
+.ini-kpi-val { font-family: var(--font-display); font-size: 38px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ini-kpi-nota { font-size: 13px; line-height: 1.4; color: var(--esmeralda); }
+.ini-alerta { color: #F0A493; }
+.ini-kpi-destaque { background: var(--latao); border-color: var(--latao); color: var(--latao-tinta); }
+.ini-kpi-destaque:hover { border-color: #F2D99B; }
+.ini-kpi-destaque .ini-kpi-rot, .ini-kpi-destaque .ini-kpi-nota { color: #4A3A10; }
+.ini-carregando { cursor: default; background: linear-gradient(90deg, #111A15 0%, #17231C 50%, #111A15 100%); background-size: 200% 100%; animation: ini-brilho 1.4s linear infinite; }
+@keyframes ini-brilho { from { background-position: 200% 0; } to { background-position: 0 0; } }
+.ini-erro { grid-column: 1 / -1; margin: 0; color: #F0A493; font-size: 13px; }
+
+.ini-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; align-items: start; }
+.ini-card {
+  display: flex; flex-direction: column; gap: 16px; padding: 24px; box-sizing: border-box; min-width: 0;
+  border-radius: 20px; background: var(--surface-solid); border: 1px solid var(--line);
+}
+@media (min-width: 1100px) { .ini-card-largo { grid-column: span 2; } }
+.ini-card-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px; }
+.ini-card-cab h2 { margin: 0; font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+.ini-card-sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.ini-card-total { font-family: var(--font-display); font-size: 22px; font-weight: 600; color: var(--esmeralda); font-variant-numeric: tabular-nums; }
+.ini-link { display: inline-flex; align-items: center; gap: 4px; padding: 6px 0; border: 0; background: none; cursor: pointer;
+  color: #E2C27A; font-family: var(--font-body); font-size: 13px; font-weight: 600; }
+.ini-link:hover { color: #F2D99B; }
+.ini-link-fim { margin-top: auto; align-self: flex-start; font-size: 14px; }
+.ini-vazio { margin: 0; color: var(--muted); font-size: 14px; }
+
+.ini-rps { display: flex; flex-direction: column; gap: 14px; }
+.ini-rp { display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(120px, auto); align-items: center; gap: 14px; }
+.ini-rp-rot { font-family: var(--font-display); font-weight: 600; font-size: 14px; }
+.ini-rp-trilho { position: relative; height: 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.05); }
+.ini-rp-barra { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; background: linear-gradient(90deg, #2E8F5E, #6FD39A); }
+.ini-rp-traco { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.ini-rp-val { font-size: 14px; text-align: right; color: #CFD8D1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ini-pos { color: var(--esmeralda); }
+.ini-neg { color: #F0A493; }
+
+.ini-agenda { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.ini-agenda li { display: grid; grid-template-columns: 50px 4px minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.ini-ag-hora { font-family: var(--font-display); font-weight: 600; font-size: 15px; padding-top: 1px; font-variant-numeric: tabular-nums; }
+.ini-ag-cor { border-radius: 2px; }
+.ini-ag-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ini-ag-tit { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.ini-ag-local { font-size: 12px; color: var(--muted); }
+.ini-agenda .ini-mais { display: block; font-size: 12.5px; color: var(--muted); }
+
+.ini-pend .chk-card { border-radius: 20px; padding: 18px; }
+
+.ini-grande { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.ini-grande-val { font-family: var(--font-display); font-size: 44px; font-weight: 600; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ini-meses { display: flex; align-items: flex-end; gap: 6px; height: 96px; }
+.ini-mes { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.ini-mes-barra { width: 100%; max-width: 26px; border-radius: 6px 6px 2px 2px; background: #2E8F5E; }
+.ini-mes-pico { background: var(--latao); }
+.ini-mes span { font-size: 11px; color: #8E9C92; }
+
+.ini-card-latao { background: linear-gradient(160deg, #1B2C22 0%, var(--surface-solid) 70%); border-color: rgba(217, 184, 102, 0.28); gap: 12px; }
+.ini-latao { color: var(--latao); }
+.ini-pilha { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; }
+.ini-legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: #CFD8D1; }
+.ini-legenda i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+/* Início no celular: indicadores em duas colunas, mais compactos */
+@media (max-width: 600px) {
+  .ini-titulo { font-size: 28px; }
+  .ini-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .ini-kpi { min-height: 0; padding: 14px; gap: 8px; border-radius: 16px; }
+  .ini-kpi-rot { font-size: 10.5px; letter-spacing: 0.08em; }
+  .ini-kpi-val { font-size: 22px; }
+  .ini-kpi-nota { font-size: 11.5px; }
+  .ini-card { padding: 18px; }
+  .ini-rp { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; }
+  .ini-grande-val { font-size: 38px; }
+}
