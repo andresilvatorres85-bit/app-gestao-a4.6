@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Presentation, FileText, BookOpen } from 'lucide-react'
 import {
   carregarDados, filtrarRegistros, opcoesDoFiltro, agruparPorEmenda, chaveEmenda,
@@ -35,6 +35,7 @@ import {
 } from './ploa.js'
 import { useUrlState } from './useUrlState.js'
 import { SECOES } from './secoes.js'
+import IndicePaineis from './components/IndicePaineis.jsx'
 const TITULO_SECAO = { lexor: 'Resultado LEXOR', ploa: 'PLOA', execucao: 'Execução LOA' }
 import { useAcesso } from '../acessos.js'
 import {
@@ -144,6 +145,7 @@ export default function LoaApp() {
     if (!abaPermitida && primeiraPermitida) irParaAba(primeiraPermitida)
   }, [abaPermitida, primeiraPermitida, irParaAba])
   const secao = secoesVis.find((s) => s.id === secaoId) ?? { rotulo: '', subabas: [] }
+  const conteudoRef = useRef(null) // painéis da subaba (índice "Ir para")
 
   // Ponte com o menu lateral do app (computador): as seções viraram subitens
   // do módulo LOA. O LOA avisa qual seção está aberta (para o menu marcá-la) e
@@ -955,7 +957,8 @@ export default function LoaApp() {
         )}
       </section>
 
-      <main className="conteudo">
+      <main className="conteudo" ref={conteudoRef}>
+        <IndicePaineis raizRef={conteudoRef} chave={aba} />
         {aba === 'dashboard' && (
           <>
             {/* só aparece na impressão / PDF */}

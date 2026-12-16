@@ -1662,3 +1662,85 @@
 }
 /* largura toda */
 .loa-app .cabecalho-topo, .loa-app .abas, .loa-app .secoes, .loa-app .conteudo { max-width: none; }
+
+/* ====================================================================== */
+/* LOA — novo design (só na tela: o PDF e o PPTX seguem com o leiaute     */
+/* próprio). Mesmo vocabulário de Início, Métricas e LEXOR: herói em      */
+/* latão, indicadores e painéis em cartões, títulos em Space Grotesk sem  */
+/* caixa alta, e o índice "Ir para" no topo da subaba.                    */
+/* ====================================================================== */
+@media screen {
+  .loa-app .conteudo:not(.folha-pdf *) { padding: 1.4rem 1.6rem 2rem; }
+
+  /* herói em latão */
+  .loa-app .destaque:not(.folha-pdf *) { gap: 16px; }
+  .loa-app .heroi:not(.folha-pdf *) {
+    background: #D9B866; border-color: #D9B866; color: #1A1408; box-shadow: none;
+    border-radius: 20px; padding: 1.4rem 1.6rem;
+  }
+  .loa-app .heroi:not(.folha-pdf *)::before { display: none; }
+  .loa-app .heroi-rotulo:not(.folha-pdf *) { color: #4A3A10; font-size: 12px; letter-spacing: 0.12em; }
+  .loa-app .heroi-valor:not(.folha-pdf *) { font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; font-weight: 600; letter-spacing: -0.03em; }
+  .loa-app .heroi-unidade:not(.folha-pdf *), .loa-app .heroi-exato:not(.folha-pdf *), .loa-app .heroi-nota:not(.folha-pdf *) { color: #4A3A10; }
+  .loa-app .heroi-valor[style*="color"]:not(.folha-pdf *), .loa-app .heroi .positivo:not(.folha-pdf *), .loa-app .heroi .negativo:not(.folha-pdf *) { color: inherit; }
+
+  /* indicadores */
+  .loa-app .tiras:not(.folha-pdf *) { gap: 16px; }
+  .loa-app .tira:not(.folha-pdf *) { border-radius: 20px; padding: 1.2rem 1.3rem; background: #111A15; border-color: rgba(255, 255, 255, 0.08); box-shadow: none; }
+  .loa-app .tira-rotulo:not(.folha-pdf *) { font-size: 12px; letter-spacing: 0.1em; color: #8E9C92; }
+  .loa-app .tira-valor:not(.folha-pdf *) { font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em; margin-top: 0.5rem; }
+  .loa-app .tira-nota:not(.folha-pdf *) { font-size: 13px; color: #A7B3AA; margin-top: 0.45rem; }
+  .loa-app .destaque-ploa .heroi-rotulo:not(.folha-pdf *), .loa-app .destaque-ploa .tira-rotulo:not(.folha-pdf *) { font-size: 13px; }
+
+  /* painéis */
+  .loa-app .paineis:not(.folha-pdf *) { gap: 20px; margin-top: 20px; }
+  .loa-app .painel-grafico:not(.folha-pdf *) {
+    border-radius: 20px; padding: 1.4rem 1.5rem 1.5rem; background: #111A15;
+    border-color: rgba(255, 255, 255, 0.08); box-shadow: none; scroll-margin-top: calc(var(--topbar-h, 0px) + 96px);
+  }
+  .loa-app .painel-cab:not(.folha-pdf *) { border-bottom: 0; padding-bottom: 0; margin-bottom: 1.1rem; }
+  .loa-app .painel-grafico h2:not(.folha-pdf *) {
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; font-size: 18px; font-weight: 600;
+    letter-spacing: -0.01em; text-transform: none; color: #F4F7F4;
+  }
+  .loa-app .painel-grafico h2:not(.folha-pdf *)::before { display: none; }
+  .loa-app .painel-sub:not(.folha-pdf *) { font-size: 13px; color: #A7B3AA; }
+  .loa-app .painel-total:not(.folha-pdf *) { font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif; font-size: 15px; font-weight: 600; color: #6FD39A; }
+  .loa-app .btn-png:not(.folha-pdf *) { top: 1.35rem; right: 1.5rem; padding: 0.35rem 0.6rem; border-radius: 999px; background: transparent; border-color: rgba(255, 255, 255, 0.14); color: #A7B3AA; }
+  .loa-app .btn-png:hover:not(.folha-pdf *) { color: #D9B866; border-color: #D9B866; }
+  .loa-app .btn-slide:not(.folha-pdf *) { right: 4.5rem; }
+
+  /* índice "Ir para" */
+  .loa-app .indice-paineis:not(.folha-pdf *) {
+    display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 10px 12px;
+    border-radius: 14px; background: #0F1813; border: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .loa-app .indice-rotulo:not(.folha-pdf *) { flex: none; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #8E9C92; }
+  .loa-app .indice-chips:not(.folha-pdf *) { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+  .loa-app .indice-chips:not(.folha-pdf *)::-webkit-scrollbar { display: none; }
+  .loa-app .indice-chip:not(.folha-pdf *) {
+    flex: none; appearance: none; cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 500; white-space: nowrap;
+    padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.12); background: transparent; color: #A7B3AA;
+  }
+  .loa-app .indice-chip:hover:not(.folha-pdf *) { color: #F4F7F4; border-color: rgba(111, 211, 154, 0.5); }
+  .loa-app .indice-chip.ativo:not(.folha-pdf *) { background: #1F3328; border-color: rgba(111, 211, 154, 0.45); color: #F4F7F4; font-weight: 600; }
+  .loa-app .rodape:not(.folha-pdf *) { color: #7D8A80; }
+}
+@media screen and (max-width: 640px) {
+  .loa-app .conteudo:not(.folha-pdf *) { padding: 1rem 0.9rem 1.5rem; }
+  .loa-app .painel-grafico:not(.folha-pdf *) { padding: 1.1rem 1rem 1.2rem; }
+  .loa-app .painel-grafico h2:not(.folha-pdf *) { font-size: 16px; }
+  .loa-app .indice-paineis:not(.folha-pdf *) { margin-bottom: 14px; }
+}
+@media screen { .loa-app .painel-cab { padding-right: 8rem; } }
+
+/* A folha do PDF usa o tema CLARO (color-scheme: light + light-dark()).
+   Os tons fixos do novo design (definidos em .loa-app) não podem chegar a ela:
+   aqui voltam os valores claros originais. */
+.loa-app .folha-pdf, .loa-app .folha-render {
+  --plano: #f4f4f1;
+  --superficie: #fcfcfb;
+  --superficie-2: #f2f2ee;
+  --hairline: #e1e0d9;
+  --borda: rgba(11, 11, 11, 0.1);
+}
