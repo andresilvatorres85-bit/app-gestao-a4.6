@@ -20,11 +20,11 @@ const SECOES_PADRAO = ["Legislação principal", "Legislação de emendas", "Exe
 
 // Áreas do módulo: rótulo, descrição, ícone e o que a contagem do cartão conta.
 const AREAS = [
-  { id: "legislacao", rotulo: "Legislação", desc: "Normas do orçamento, com link para o texto oficial", Icone: Scale, unid: ["norma", "normas"] },
-  { id: "recebimento", rotulo: "Recebimento Função", desc: "Check list das atividades ao assumir a função", Icone: ListChecks, unid: ["atividade", "atividades"] },
-  { id: "rotina", rotulo: "Rotina Asse Orç", desc: "Rotina diária e o passo a passo de cada processo", Icone: Repeat, unid: ["item", "itens"] },
-  { id: "contatos", rotulo: "Contatos", desc: "Agenda de contatos por órgão", Icone: Contact, unid: ["contato", "contatos"] },
   { id: "conjuntura", rotulo: "Conjuntura", desc: "Relatórios diários de conjuntura", Icone: Newspaper, unid: ["relatório", "relatórios"] },
+  { id: "rotina", rotulo: "Rotina Asse Orç", desc: "Rotina diária e o passo a passo de cada processo", Icone: Repeat, unid: ["item", "itens"] },
+  { id: "legislacao", rotulo: "Legislação", desc: "Normas do orçamento, com link para o texto oficial", Icone: Scale, unid: ["norma", "normas"] },
+  { id: "contatos", rotulo: "Contatos", desc: "Agenda de contatos por órgão", Icone: Contact, unid: ["contato", "contatos"] },
+  { id: "recebimento", rotulo: "Recebimento Função", desc: "Check list das atividades ao assumir a função", Icone: ListChecks, unid: ["atividade", "atividades"] },
 ];
 const normal = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // todos os textos de um valor (objetos/listas do relatório de conjuntura e dos contatos)
@@ -47,7 +47,7 @@ function trecho(texto, termo) {
 // Módulo CONHECIMENTO: cabeçalho, painel de áreas (com contagens), busca em
 // todas as áreas e o conteúdo da área aberta.
 export default function Conhecimento({ session }) {
-  const [aba, setAba] = useState("legislacao");
+  const [aba, setAba] = useState(null); // null = primeira área liberada (Conjuntura)
   const [busca, setBusca] = useState("");
   const legislacao = useLegislacao(session);
   const recebimento = useRecebimento(session);

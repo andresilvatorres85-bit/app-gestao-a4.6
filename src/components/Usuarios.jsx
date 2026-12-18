@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Trash2, Check, X, Pencil } from "lucide-react";
+import { Plus, Trash2, Check, X, Pencil, Search, ShieldCheck } from "lucide-react";
 import { Field } from "./UI.jsx";
 import { supabase } from "../lib/supabaseClient.js";
 
@@ -14,6 +14,7 @@ export default function Usuarios({ usuarios, emailAtual, somenteLeitura = false 
   const [editId, setEditId] = useState(null);
   const [editNome, setEditNome] = useState("");
   const [editEmail, setEditEmail] = useState("");
+  const [busca, setBusca] = useState("");
 
   async function adicionar(e) {
     e.preventDefault();
@@ -41,7 +42,11 @@ export default function Usuarios({ usuarios, emailAtual, somenteLeitura = false 
     setEditId(null);
   }
 
-  const ordenados = [...usuarios].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  const termo = busca.trim().toLowerCase();
+  const ordenados = [...usuarios]
+    .filter((u) => !termo || `${u.nome} ${u.email || ""}`.toLowerCase().includes(termo))
+    .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  const nRestr = (u) => (Array.isArray(u.bloqueios) ? u.bloqueios.length : 0);
 
   return (
     <div>
@@ -69,12 +74,18 @@ export default function Usuarios({ usuarios, emailAtual, somenteLeitura = false 
       </form>}
       {erro && <div className="alert alert-error" style={{ marginTop: 8 }}>{erro}</div>}
 
-      <div className="partido-count">{ordenados.length} usuários cadastrados</div>
+      <div className="cfg-lista-topo">
+        <span className="partido-count">{termo ? `${ordenados.length} de ${usuarios.length}` : usuarios.length} usuários cadastrados</span>
+        <label className="cfg-filtro">
+          <Search size={14} aria-hidden="true" />
+          <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Filtrar por nome ou e-mail" aria-label="Filtrar usuários" />
+        </label>
+      </div>
 
       <div className="table-wrap">
         <table className="tbl">
           <thead>
-            <tr><th>Nome</th><th>E-mail de login</th><th></th></tr>
+            <tr><th>Nome</th><th>E-mail de login</th><th>Perfil</th><th></th></tr>
           </thead>
           <tbody>
             {ordenados.map(u => {
@@ -84,12 +95,22 @@ export default function Usuarios({ usuarios, emailAtual, somenteLeitura = false 
                   <td style={{ fontWeight: 600 }}>
                     {editId === u.id
                       ? <input className="input" value={editNome} onChange={e => setEditNome(e.target.value)} />
-                      : <>{u.nome} {ehAtual && <span className="badge badge-novo" style={{ marginLeft: 6 }}>você</span>}</>}
+                      : <span className="cfg-pessoa">
+                          <span className="cfg-avatar sm">{u.nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase()}</span>
+                          {u.nome} {ehAtual && <span className="badge badge-novo">você</span>}
+                        </span>}
                   </td>
                   <td>
                     {editId === u.id
                       ? <input className="input" value={editEmail} onChange={e => setEditEmail(e.target.value)} placeholder="pessoa@exemplo.com" />
                       : (u.email || <span className="muted">sem e-mail associado</span>)}
+                  </td>
+                  <td>
+                    {u.admin
+                      ? <span className="cfg-tag admin"><ShieldCheck size={12} /> Administrador</span>
+                      : nRestr(u)
+                        ? <span className="cfg-tag restrito">Restrito · {nRestr(u)}</span>
+                        : <span className="cfg-tag">Acesso total</span>}
                   </td>
                   <td style={{ whiteSpace: "nowrap", textAlign: "right" }}>
                     {somenteLeitura ? null : editId === u.id ? (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Trash2, Check, X, Pencil } from "lucide-react";
+import { Plus, Trash2, Check, X, Pencil, Search } from "lucide-react";
 import { Field, Badge } from "./UI.jsx";
 import { ESP_LABEL } from "../constants.js";
 import { supabase } from "../lib/supabaseClient.js";
@@ -14,6 +14,8 @@ export default function PartidosPanel({ partidos }) {
   const [editId, setEditId] = useState(null);
   const [editEsp, setEditEsp] = useState("C");
   const [editNome, setEditNome] = useState("");
+  const [busca, setBusca] = useState("");
+  const [filtroEsp, setFiltroEsp] = useState(null);
 
   async function adicionar(e) {
     e.preventDefault();
@@ -39,7 +41,10 @@ export default function PartidosPanel({ partidos }) {
     setEditId(null);
   }
 
-  const ordenados = [...partidos].sort((a, b) => a.sigla.localeCompare(b.sigla, "pt-BR"));
+  const termo = busca.trim().toLowerCase();
+  const ordenados = [...partidos]
+    .filter((p) => (!filtroEsp || p.espectro === filtroEsp) && (!termo || `${p.sigla} ${p.nome}`.toLowerCase().includes(termo)))
+    .sort((a, b) => a.sigla.localeCompare(b.sigla, "pt-BR"));
 
   return (
     <div>
@@ -65,7 +70,21 @@ export default function PartidosPanel({ partidos }) {
       </form>
       {erro && <div className="alert alert-error" style={{ marginTop: 8 }}>{erro}</div>}
 
-      <div className="partido-count">{ordenados.length} partidos cadastrados</div>
+      <div className="cfg-lista-topo">
+        <span className="partido-count">{termo || filtroEsp ? `${ordenados.length} de ${partidos.length}` : partidos.length} partidos cadastrados</span>
+        <div className="cfg-lista-filtros">
+          {[["E", "Esquerda"], ["C", "Centro"], ["D", "Direita"]].map(([k, r]) => (
+            <button key={k} type="button" className={`cfg-chip esp-${k}${filtroEsp === k ? " ativo" : ""}`}
+              onClick={() => setFiltroEsp(filtroEsp === k ? null : k)}>
+              <i aria-hidden="true" /> {r} <span>{partidos.filter((p) => p.espectro === k).length}</span>
+            </button>
+          ))}
+          <label className="cfg-filtro">
+            <Search size={14} aria-hidden="true" />
+            <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Filtrar por sigla ou nome" aria-label="Filtrar partidos" />
+          </label>
+        </div>
+      </div>
 
       <div className="table-wrap">
         <table className="tbl">

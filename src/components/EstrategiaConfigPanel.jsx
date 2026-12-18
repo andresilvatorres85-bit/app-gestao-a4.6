@@ -13,7 +13,7 @@ const CAMPOS = [
 ];
 
 // Listas de mandato da aba LOA › Estratégia, salvas neste navegador.
-export default function EstrategiaConfigPanel() {
+export default function EstrategiaConfigPanel({ aoMudar }) {
   const [salva, setSalva] = useState(() => carregarConfigLocal());
   const [txt, setTxt] = useState(() => textosDe(salva));
   const [aviso, setAviso] = useState("");
@@ -27,12 +27,14 @@ export default function EstrategiaConfigPanel() {
     setSalva(novo);
     setTxt(textosDe(novo));
     setAviso("Listas salvas.");
+    aoMudar?.();
   };
   const restaurar = () => {
     removerConfigLocal();
     setSalva(null);
     setTxt(textosDe(null));
     setAviso("Listas restauradas para o padrão.");
+    aoMudar?.();
   };
 
   return (
